@@ -181,8 +181,9 @@ Approved tests change only through the procedure in `references/approved-test-ch
 ## Phase 0: Preflight
 
 1. Read `docs/agents/workflow.md`. If it does not exist, tell the user and ask, in one line, whether to run `flow-setup` now. If yes, read `../flow-setup/SKILL.md`, follow it, then come back here. If no, stop. If a field this skill needs is missing, ask only for that field.
-2. Read the tracker file (`docs/agents/tracker.md`, or the shared path in `workflow.md`). If only an old `docs/agents/issue-tracker.md` exists, offer to run `flow-setup` to convert it.
-3. Run `git status`. If there are uncommitted changes that are not part of this task, stop and ask the user what to do with them. When resuming (the task branch is checked out, or the task has a state note), changes on the task branch are part of the task: don't stop here, Phase 2 handles them.
+2. **Cheap leftover check, never blocking.** Look for the detectors of `../flow-setup/migrations.md` (only `Task memory` or `Engram sync` in `docs/agents/workflow.md`, or an `## Agent skills` block that still mentions them). If one hits, say in one line that the repo has leftovers from an older flow and that `/flow-setup` can clean them, then continue. Do not run the cleanup here.
+3. Read the tracker file (`docs/agents/tracker.md`, or the shared path in `workflow.md`). If only an old `docs/agents/issue-tracker.md` exists, offer to run `flow-setup` to convert it.
+4. Run `git status`. If there are uncommitted changes that are not part of this task, stop and ask the user what to do with them. When resuming (the task branch is checked out, or the task has a state note), changes on the task branch are part of the task: don't stop here, Phase 2 handles them.
 
 ## Phase 1: The task
 

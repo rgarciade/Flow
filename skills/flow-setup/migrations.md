@@ -1,0 +1,17 @@
+# Migrations
+
+What an update of flow changes in a project's structure, newest first. Read by `install.sh` (it prints the sections newer than the installed version before copying) and by `flow-setup` (step "Migrate"). It ships inside the skill because project installs copy only `skills/`, never `CHANGELOG.md`. A version with no structural impact has no section.
+
+Every cleanup item is found by a detector that clears once the item is handled, so no version bookkeeping is needed: if the detector finds nothing, there is nothing to offer. Nothing is deleted without the user's explicit OK.
+
+## 0.18.0
+
+**Update does**: replaces the skill folders under `.agents/skills/` and `.claude/skills/`. It touches nothing else in the repo.
+
+**Stays in your repo, unused**: the `Task memory` and `Engram sync` settings, `.flow/memory/`, and `.engram/`. flow no longer reads or writes them, and never deletes `.engram/`: closing a task now leaves only a four-line pointer to the PR.
+
+**flow-setup offers to**:
+
+- Remove the `## Engram sync` and `## Task memory` sections (their `Engram sync:` and `Task memory:` lines) from `docs/agents/workflow.md`. Detector: those headings or lines. Show: the lines found. Apply: delete those sections only.
+- Update the `## Agent skills` block in `AGENTS.md` or `CLAUDE.md` when its Workflow line still mentions "Engram sync" or "task memory" (the existing update-in-place rule of `flow-setup`). Detector: those words in the block. Show: the line. Apply: replace it with the current text.
+- Not a detector: `.flow/memory/*.md`, the old closed notes. Only in a run where one of the detectors above fired, also tell how many there are and that they are no longer read, and offer to delete them or keep them. Delete only after an explicit OK. If the user keeps them, nothing is recorded and nothing asks again.

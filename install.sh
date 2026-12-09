@@ -8,9 +8,12 @@
 #   ./install.sh --dir <skills-dir>     link into any other skills folder
 #   add --dry-run to any of them        show what would change, and any local edits that
 #                                       an update would overwrite; change nothing
+#   add --yes (project mode)            apply without asking when the update changes structure
+#                                       (see skills/flow-setup/migrations.md)
 #
 # Links point at this repo, so a `git pull` here updates them.
 # Project mode uses copies so the project works on any machine and in CI; re-run it to update them.
+# Link modes run no script on update, so they cannot show migration notes: flow-setup does it.
 # Nothing is overwritten unless this script installed it.
 set -euo pipefail
 
@@ -25,11 +28,12 @@ repo_dir="$(cd "$(dirname "$script")" && pwd)"
 sources=("$repo_dir"/skills/* "$repo_dir"/vendor/mattpocock-skills/*/ "$repo_dir"/vendor/i-have-adhd/*/)
 
 usage() {
-  sed -n '2,14p' "$script" | sed 's/^# \{0,1\}//' >&2
+  sed -n '2,16p' "$script" | sed 's/^# \{0,1\}//' >&2
   exit 1
 }
 
 dry_run=0
+assume_yes=0
 
 # Hash every file of an installed skill, except flow's own stamp files, one "hash  ./path" per line.
 hash_tree() {
@@ -64,6 +68,75 @@ flow_version() {
     rev="$rev-dirty"
   fi
   echo "$rev"
+}
+
+# A sortable number from a version such as v0.18.0 or v0.18.0-3-gabc1234; nothing when it does not parse.
+version_key() {
+  local v="${1#v}"
+  if [[ "$v" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+) ]]; then
+    echo $((10#${BASH_REMATCH[1]} * 1000000 + 10#${BASH_REMATCH[2]} * 1000 + 10#${BASH_REMATCH[3]}))
+  fi
+}
+
+# Print the "## <version>" sections of migrations.md newer than $1 (a key, empty when the
+# installed version is unknown) up to $2. With no installed version, only the newest one up to $2.
+migration_notes() {
+  local old_key="$1" new_key="$2" file="$repo_dir/skills/flow-setup/migrations.md"
+  local line key printing=0 first=1
+  [[ -f "$file" ]] || return 0
+  while IFS= read -r line; do
+    if [[ "$line" == "## "* ]]; then
+      printing=0
+      key="$(version_key "${line#\#\# }")"
+      if [[ -n "$key" ]] && ((key <= new_key)); then
+        if [[ -z "$old_key" ]]; then
+          ((first)) && printing=1
+          first=0
+        elif ((key > old_key)); then
+          printing=1
+        fi
+      fi
+    fi
+    ((printing)) && echo "$line"
+  done <"$file"
+  return 0
+}
+
+# Show what the update changes in the repo's structure and, unless it is a dry run, ask first.
+confirm_migrations() {
+  local agents_dir="$1" version="$2" target old old_key new_key notes answer
+  target="$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "$repo_dir/package.json" 2>/dev/null | head -n 1)"
+  new_key="$(version_key "${target:-$version}")"
+  # A first install has nothing to migrate.
+  [[ -n "$new_key" && -d "$agents_dir/flow-work" ]] || return 0
+  old="$(installed_version "$agents_dir/flow-work")"
+  old_key="$(version_key "$old")"
+  notes="$(migration_notes "$old_key" "$new_key")"
+  [[ -n "$notes" ]] || return 0
+
+  echo "This update changes how flow works with your repo."
+  [[ -n "$old_key" ]] || echo "The installed version is unknown, so this shows the newest change only."
+  echo
+  echo "$notes"
+  echo
+  if ((dry_run)); then
+    return 0
+  fi
+  if ((assume_yes)); then
+    return 0
+  fi
+  if [[ ! -t 0 ]]; then
+    echo "Nothing was changed: re-run with --yes to apply." >&2
+    exit 1
+  fi
+  read -r -p "Continue? [y/N] " answer
+  case "$answer" in
+    y | Y | yes | YES) ;;
+    *)
+      echo "Nothing was changed."
+      exit 1
+      ;;
+  esac
 }
 
 refuse_default_claude_profile() {
@@ -120,6 +193,8 @@ install_project() {
   claude_dir="$project/.claude/skills"
   version="$(flow_version)"
   stamp="$(date +%Y-%m-%d)"
+
+  confirm_migrations "$agents_dir" "$version"
 
   if ((dry_run)); then
     local old edits status
@@ -210,7 +285,11 @@ require_checkout() {
 
 args=()
 for arg in "$@"; do
-  if [[ "$arg" == "--dry-run" ]]; then dry_run=1; else args+=("$arg"); fi
+  case "$arg" in
+    --dry-run) dry_run=1 ;;
+    --yes) assume_yes=1 ;;
+    *) args+=("$arg") ;;
+  esac
 done
 set -- "${args[@]+"${args[@]}"}"
 

@@ -18,6 +18,15 @@ Output files (all inside the repo, unless the user chooses a shared tracker file
 
 Never commit. When the files are written, give the user the exact `git add` / `git commit` command and stop.
 
+## 0. Migrate (when flow was updated)
+
+Read [migrations.md](migrations.md) and run each detector of its sections against this repo, newest section first. A detector that finds nothing is skipped silently; if none finds anything, go on to step 1 and offer nothing else from the migrations.
+
+1. **Show exactly what each detector found**: the files, the counts and the lines, before changing anything.
+2. **Ask the cleanup items together, in one question** (see [asking-questions.md](asking-questions.md)), one option per item, each saying what it will do. Deleting anything needs the user's explicit OK.
+3. **Apply only what the user accepted.** The old `.flow/memory/` files are offered (with their count) only in a run where a detector fired. Never delete `.engram/`.
+4. Give the commit command with the files changed, and continue with step 1 (the rest of the setup) only if the user wants to.
+
 ## 1. Explore (no questions yet)
 
 Read, don't assume:

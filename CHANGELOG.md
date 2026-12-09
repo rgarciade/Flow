@@ -6,6 +6,8 @@ The skills are instructions for an agent, so a change here can change what the a
 
 **Which version do I have?** A project install records it in `.agents/skills/<skill>/.flow-version`. Copies installed before 0.1.0 show a bare commit hash: treat them as older than 0.1.0 and read all of it.
 
+**Updating a project.** A version that changes the structure of your repo has a section in [`skills/flow-setup/migrations.md`](skills/flow-setup/migrations.md): what the update does, what stays unused, and what `flow-setup` offers to clean. `install.sh --project` prints it and asks before updating (`--yes` to skip the question); `flow-setup` finds the leftovers and asks before removing anything.
+
 **Version numbers.** While the version is 0.x, a minor version (0.2.0) may change behaviour and a patch version (0.1.1) never does.
 
 ## [0.18.0] - 2026-12-09
@@ -15,6 +17,7 @@ The skills are instructions for an agent, so a change here can change what the a
 - **The repo keeps only what can be verified.** Closing a task no longer writes a note about what was built, where, decisions and gotchas. The state note becomes a four-line pointer (`<ref> <title> · closed <date>`, then task, PR and branch links), kept only so a later session can find the PR with `pr-status`. The task's `.flow/work/<id>/` folder is still cleaned: it is deleted except the pointer `state.md` (and `approved-tests/` if the tests were not committed). The code, the tests, the ADRs and the tracker records are what lasts.
 - **The `Task memory` and `Engram sync` settings are removed.** `flow-work` no longer writes `.flow/memory/<id>.md`, no longer imports or exports `.engram/`, and the research phase no longer reads closed notes of earlier tasks. Existing `.flow/memory/` files are no longer read and can be deleted; the two settings in an existing `workflow.md` are ignored.
 - **The why lives in the code.** Briefs now say: names, types, structure and tests carry the meaning, and test names are behaviour sentences; comments are the exception, only when the code cannot say it, in one or two lines at that spot; no comment restates the code; an architectural decision goes to an ADR (superseded, never edited). The Standards review reports, as optional, a non-obvious decision or gotcha with neither a nearby comment nor an ADR, and comments that restate the code or run long.
+- **Updating shows what changes first.** `install.sh --project` prints the new `skills/flow-setup/migrations.md` section for this version and asks `Continue? [y/N]` (`--yes` skips it; without a terminal it refuses and changes nothing). `flow-setup` has a new first step, "Migrate", that finds the leftovers and offers to remove them, and `flow-work` says in one line when it sees any.
 - **New optional `Code map` setting.** `none` (default), `graphify`, `codegraph` or `other`. When set, the research phase queries the map to locate the zones a task touches and treats what it returns as a lead to verify against the code. `flow-work` never installs it or commits it; its output folder must be git-ignored. `flow-setup` asks about it with its other questions.
 
 ## [0.17.0] - 2026-11-23
