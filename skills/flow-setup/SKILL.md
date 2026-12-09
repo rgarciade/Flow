@@ -51,7 +51,7 @@ Read `../setup-matt-pocock-skills/SKILL.md` and apply only its **Section C** (do
 
 Ask these questions following [asking-questions.md](asking-questions.md) (read it first): the independent ones in a single round, leading each with the value you detected as the recommended answer. Skip any question that exploration already settled beyond doubt, and say what you assumed.
 
-Say in one line what each setting is for when its name does not explain it (harnesses and models, Engram sync, task memory, test file globs): the user may be seeing these for the first time.
+Say in one line what each setting is for when its name does not explain it (harnesses and models, code map, test file globs): the user may be seeing these for the first time.
 
 1. Base branch: the branch every finished feature ends up in (for example `dev`).
 2. Branch naming for groups and tasks. Default: `feature/<id>-<slug>` for a group branch (a parent task) and `task/<id>-<slug>` for a task branch, with `<id>` as the tracker's "id in branch names".
@@ -59,11 +59,10 @@ Say in one line what each setting is for when its name does not explain it (harn
 4. Commands: full test suite, a single test file, typecheck, lint. Mark any that don't exist as `none`.
 5. Test file glob(s): the patterns that match every test file (used to check that implementation never edits approved tests).
 6. Labels to apply when creating tasks, if the tracker has labels. Default: none.
-7. Engram sync: share this project's Engram memory through git in `.engram/`. `ask` (default) asks before each export, `always` exports before every PR, `never` turns it off. Propose `never` if the Engram CLI is not installed.
+7. Code map: an optional on-demand map of the code that the research phase can query to locate the zones a task touches. `none` (default), `graphify`, `codegraph` or `other` (name the tool). `flow-work` never installs it and never commits it: if the user picks one, say its output folder must be git-ignored (for graphify, `graphify-out/`; check its README) and offer to add it to `.gitignore`. What the map returns is a lead, checked against the code.
 8. Status: which states `move-status` uses (in progress, in review, done) and how, recorded in `tracker.md`. `not used` if the user doesn't want status moves.
 9. Docs: the folder for the project's own documentation (default `docs/`, or an existing one you found) and whether `AGENTS.md`, `CLAUDE.md` or `CONTRIBUTING.md` already says which documents to update when code changes. If it does, record where; those rules win. `none` turns the docs step off. If the docs folder already exists, propose adding its reading guide: a `README.md` from [docs-readme-template.md](docs-readme-template.md), or its note merged into an existing index, with the "Contents" list filled from the documents already there. If the folder does not exist yet, don't create it: `flow-work` does so with the first document.
-10. Task memory: where the closed note of a finished task is kept when Engram is not available. `repo` saves it in `.flow/memory/` and commits it with the work, so every machine and teammate can read it; `local` keeps it git-ignored on this machine only. It only matters without Engram. Recommend `repo` when Engram is not installed; with Engram, leave `local` and say the setting is not used.
-11. Harnesses and models: see the next section. Ask it after the questions above, as its own round.
+10. Harnesses and models: see the next section. Ask it after the questions above, as its own round.
 
 ## Harnesses and models
 
@@ -111,12 +110,12 @@ Show the user a draft of every file you will write or edit, including the `## Ag
 
 ### Workflow
 
-Branches, base branch, languages, harnesses and models, working mode, test commands, Engram sync, task memory and docs for the flow skills. See `docs/agents/workflow.md`.
+Branches, base branch, languages, harnesses and models, working mode, test commands, code map and docs for the flow skills. See `docs/agents/workflow.md`.
 ```
 
 Make sure `.flow/work/` (the agent's working notes and approved-test copies) is git-ignored, and nothing else under `.flow/` is ignored unless the rules below say so.
 
-If the user chose the task folder alternative, make sure `.flow/` is **not** git-ignored: those records are part of the repo. For **Task memory**, `repo` needs `.flow/memory/` not git-ignored, and `local` needs it git-ignored.
+If the user chose the task folder alternative, make sure `.flow/` is **not** git-ignored: those records are part of the repo. If the user chose a **Code map**, make sure its output folder is git-ignored.
 
 ## 6. Done
 

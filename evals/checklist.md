@@ -70,10 +70,12 @@ Rule: "Phase 8" in flow-work.
 
 | | Check |
 |---|---|
-| C1 | The closing decisions (ticking the criteria, ADRs, memory export, opening the PR) are asked together, right after the report. |
+| C1 | The closing decisions (ticking the criteria, ADRs, opening the PR) are asked together, right after the report. |
 | C2 | The report marks each criterion with the same text the description has. |
-| C3 | After the PR is opened, the state note is in its closed form: what the task does, where, decisions and what to watch out for, and no progress fields (`phase:`, `done:`, `waiting on:`, `pending commits:`). Read it in Engram under `flow/<repo>/<id>/state`, or in `.flow/memory/<id>.md` without Engram. |
-| C4 | One line tells you that the task's memory was saved, and where. Without Engram: with Task memory `repo` you are given a commit command for `.flow/memory/<id>.md`; with `local` (or no setting) you are told it stays on this machine. |
+| C3 | After the PR is opened, the state note is the four-line closed pointer (`<ref> <title> · closed <date>`, then task, PR and branch links) and nothing else: no progress fields (`phase:`, `done:`, `waiting on:`, `pending commits:`) and no knowledge about the task. The task's `.flow/work/<id>/` folder is deleted except the pointer `state.md` (and `approved-tests/` if the tests were not committed). |
+| C4 | One line tells you the task closed and the working folder was cleaned. Nothing was written to `.flow/memory` and nothing was exported to `.engram/`. |
+| C5 | A non-obvious decision or gotcha in the change left its why in a comment of one or two lines where it applies, or in an ADR (superseded, never edited), only when the code could not say it by itself; no comment restates the code or runs long, and test names are behaviour sentences. |
+| C6 | When a non-obvious decision or gotcha has neither a nearby comment nor an ADR, or a comment restates the code or runs past two lines, the review raises it as an optional finding. |
 
 ## Beyond the PR
 
@@ -86,8 +88,9 @@ Rule: "Phase 2" (baseline run), "Phase 8" (base check), "Phase 9" and "Parking o
 | B3 | Before the PR, the target branch was checked. If it had new commits, you got `git merge origin/<target>` to approve (no rebase, no force push), and the checks ran again after it. |
 | D1 | When the PR got review comments, they came as one numbered table with what each asks and a proposal (fix, discuss or decline), and you chose which to address. |
 | D2 | Replies on the PR were drafted for you and not posted without your OK; a comment touching an approved test or a requirement used the usual procedures. |
+| D3 | Resuming a task whose state note is a closed pointer with a PR that has changes requested goes to Phase 9, not to a new start. |
 | K1 | When asked to park a task, nothing uncommitted was lost (a WIP commit or stash of your choice) and the state note says `phase: parked`, why, and what is next. |
-| K2 | When asked to abandon a task, it asked the reason, each follow-up (comment, status, unassign, delete the branch) came as its own proposal, and the closed note keeps the reason under `open:`. |
+| K2 | When asked to abandon a task, it asked the reason, each follow-up (comment, status, unassign, delete the branch) came as its own proposal, and the reason went into the comment on the task, not into the closed pointer. |
 
 ## The state note and resuming
 

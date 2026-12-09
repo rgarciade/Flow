@@ -31,7 +31,7 @@ The tasks are the union of:
 
 Leave out:
 
-- Closed notes whose PR is merged or closed. Keep a closed one whose PR is still open (`pr-status`): show it as "PR open" and mention changes requested, if any.
+- Closed pointers whose PR is merged or closed, and closed pointers with no PR link (abandoned tasks). Keep a closed one whose PR is still open (`pr-status`): show it as "PR open" and mention changes requested, if any.
 - Branches already merged into their base branch, unless a state note says the task is still open.
 
 ## 3. Check each task

@@ -76,17 +76,12 @@ Where the project's own documentation lives, and how `flow-work` keeps it curren
 - **Project rules**: `<where the project says which docs to update, e.g. a matrix in AGENTS.md; or none>`. These rules take precedence over the plan's own judgement.
 - Just enough docs: only what the code cannot easily tell (purpose, usage and configuration, cross-module flows, integrations, non-obvious constraints). Nothing that reading the code gives quickly.
 
-## Engram sync
+## Code map
 
-Shares this project's Engram memory through git, in the `.engram/` folder. `flow-work` imports new chunks when it creates a branch, and offers to export before opening a PR.
+An optional map of the code, generated on demand and never committed. When set, the research phase of `flow-work` queries it to locate the zones a task touches. What it returns is a lead to verify against the code, never a fact. `flow-work` never installs it. Its output folder must be git-ignored.
 
-- **Engram sync**: `<ask | always | never>`
-
-## Task memory
-
-Where `flow-work` keeps the closed note of a finished task (what was built, where, decisions, gotchas), which the research phase of later tasks reads. It only matters when Engram is not available: with Engram, the note lives there.
-
-- **Task memory**: `<repo | local>`. `repo` saves it in `.flow/memory/<id>.md` and commits it with the work, so every machine and teammate can read it. `local` saves it in the same place but git-ignores `.flow/memory/`, so it stays on this machine. A missing setting means `local`.
+- **Code map**: `<none | graphify | codegraph | other>`. A missing setting means `none`.
+- For `graphify` (from third-party sources, check its README): output in `graphify-out/`, `graphify update .` refreshes it, `graphify query "<question>" --graph graphify-out/graph.json` queries it.
 
 ## Tests
 

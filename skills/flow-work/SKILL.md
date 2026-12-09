@@ -53,12 +53,13 @@ Every subagent brief includes:
 - Pointers, not pasted content: the task (read it with `view-task`), `docs/agents/*.md` including the tracker file, and the notes from earlier phases.
 - The rule: read only what the role needs; do not spawn agents; artifacts (code, comments, test names) in English unless the repo already uses another language.
 - The rule: subagents cannot talk to the user. When something is not settled by the issue, the plan or the brief, stop and return it as a question, with options and a recommendation. Do not guess.
+- The rule **the why lives in the code**: names, types, structure and tests carry the meaning, and test names are behaviour sentences. Comments are the exception: first try to make the code say it (rename, extract, a better test name). Write a comment only when the code cannot, such as a hidden constraint, a workaround or a reason that would surprise a reader, in one or two lines at that spot. Never a comment that restates the code, never a block comment or the history of the change. An architectural decision goes to an ADR (superseded, never edited), not to a note.
 - The hand-back contract: **save the full result as a note under the key given, then return at most 15 lines**: outcome, files touched (as `path:line` links), the note key, and any blocker or question for the user. No pasted logs or file contents. The note follows `references/note-shapes.md`: short, in a fixed shape, with no log of commands run and no retelling of the diff. Tell the subagent to read it.
 
 **Notes.** Keys follow `flow/<repo>/<id>/<phase>`, for example `flow/my-app/42/research`.
 
 - With the Engram MCP server available: save with `mem_save` (topic key = the note key), read with `mem_search` and `mem_get_observation`, update with `mem_update`.
-- Without it: write the note to `.flow/work/<id>/<phase>.md` in the repo and pass that path instead. Make sure `.flow/work/` (only that folder, not all of `.flow/`) is git-ignored. The closed state note is the exception: it goes to `.flow/memory/<id>.md`, as the **Task memory** setting says (see `references/state-note.md`).
+- Without it: write the note to `.flow/work/<id>/<phase>.md` in the repo and pass that path instead. Make sure `.flow/work/` (only that folder, not all of `.flow/`) is git-ignored.
 - **If saving to Engram fails** (the call errors, is blocked, or the note cannot be read back): write that note to `.flow/work/<id>/<phase>.md` instead, pass that path in the briefs, and tell the user in one line that the note went to the repo's `.flow/work/` folder and why. Never go on as if a note had been saved. A subagent that cannot save its note says so in its hand-back and returns the full result in a file under `.flow/work/<id>/`.
 
 **The state note.** You, the orchestrator, keep one extra note under `flow/<repo>/<id>/state`: where the task stands, in a few fixed lines. It is what lets the work continue after a break, a new session or a summarised context, without guessing.
@@ -81,7 +82,7 @@ pending commits: <commit commands given and not yet confirmed, or "none">
 - **Set `running:` right before launching a role**, and set it back to `none` as soon as its hand-back (or `worker_done`) is in. A `running:` line other than `none` found later means that role's session or terminal closed before it finished.
 - **Read it first** when you resume a task, and whenever you are not sure where the task stands (for example after your context was summarised). Find it and check it as `references/task-state.md` says: always in both places, Engram and `.flow/work/<id>/state.md`. If the note contradicts the branch or the task, trust those, fix the note and tell the user in one line.
 - **Parked** tasks use `phase: parked` (see "Parking or abandoning a task").
-- **Close it** when the PR is opened: it stops being a progress note and becomes the task's memory for later work (see "Close the state note" in Phase 8).
+- **Close it** when the PR is opened: it stops being a progress note and becomes a four-line pointer to the PR (see "Close the state note" in Phase 8).
 
 Notes are working memory for this session's subagents. The durable record lives with the task.
 
@@ -209,18 +210,16 @@ Create branches with `create-branch`, so each one is linked to its task:
 - **Standalone task**: update the base branch and create `task/<id>-<slug>` from it with `create-branch`.
 - Creating these branches is part of the flow and needs no extra confirmation once the user has confirmed the task.
 - If the task branch already exists, check it out and continue from where it was: read the task's state with `references/task-state.md` (the same steps `flow-status` uses), then check it against this task's plan record, its other notes and its commits. Fix any contradiction it found in the note, as "The state note" says. Tell the user in one message where the task stands, what was waiting on them, and what you will do next; continue once they confirm. `phase: parked` means the task was paused on purpose: say why and what was waiting. Uncommitted changes on the task branch belong to the task: list them in that message.
-  - If the state note is closed and its PR is still open with changes requested (`pr-status`), go to Phase 9. A closed note has no `running:` line.
+  - If the state note is a closed pointer and its PR is still open with changes requested (`pr-status`), go to Phase 9. A closed pointer has no `running:` line.
   - **A role that did not finish** (`running:` is not `none`): if it ran in another harness through an agent manager, first check with that manager's guide whether the worker is still running; if it is, wait for it as `references/other-harnesses.md` says and never launch a second writer. Otherwise, look for the role's result note (Engram under `flow/<repo>/<id>/<phase>`, or `.flow/work/<id>/<phase>.md`): if it is complete, use it and go on. If not, show the user what the role left (`git status` and a short summary of the diff) and propose, as one question: relaunch the role on top of those changes (recommended when they fit the plan), or set them aside and relaunch it from the last commit. Setting them aside is a command the user runs, given with its exact text: `git stash push -u -m "flow-<id>-<role>-leftover"`. Set `running:` back to `none` once it is settled.
-
-**Sync Engram in.** If the Engram CLI is available and the repo has a `.engram/` folder, run `engram sync --status`. If it reports chunks that are not imported yet, run `engram sync --import`, then tell the user in one line what was imported. Skip this when **Engram sync** in `docs/agents/workflow.md` is `never`.
 
 **Baseline run.** Right after the branch exists (not when resuming), before research, run the full suite and the typecheck once (commands in `docs/agents/workflow.md`; skip it if they are `none`). Say in one line that it starts and may take a while. Record the tests that already fail in the state note (`failing before:`, a count or list plus the key of a note holding the details) and pass the list to the research brief. Tell the user in one line if any fail. From now on, "the full suite passes" means "no new failures beyond that list". A pre-existing failure is never fixed or touched by implement or fix subagents unless the plan covers it; the plan may propose it as out of scope or a follow-up. The final report and the summary record mention them.
 
-Tell the user, in one line, the branch name (now linked to the task), what was imported from Engram, if anything, and whether the baseline run found failing tests, then go on to research. The user already confirmed the branch in Phase 1, so there is nothing to wait for here.
+Tell the user, in one line, the branch name (now linked to the task) and whether the baseline run found failing tests, then go on to research. The user already confirmed the branch in Phase 1, so there is nothing to wait for here.
 
 ## Phase 3: Research (fast)
 
-Brief a research subagent to read the issue, the parent issue's "Architecture notes" for a child task, the glossary and ADRs from `docs/agents/domain.md`, and the code the task touches. It also looks for the closed state notes of earlier tasks in the same area (with Engram, `flow/<repo>/*/state`, searching by the modules and terms the task touches; without it, the files in `.flow/memory/`) and reads their decisions, gotchas and open ends. They are leads to check against the code, never facts. The brief also lists the tests that failed before the task (`failing before`), so the research does not blame them on the change. It checks the issue's "Preliminary notes" (libraries, connectors, APIs) against the code and the dependencies as they are today, and flags anything that no longer holds. It saves under `flow/<repo>/<id>/research` and returns:
+Brief a research subagent to read the issue, the parent issue's "Architecture notes" for a child task, the glossary and ADRs from `docs/agents/domain.md`, and the code and tests the task touches (the why of earlier work lives in comments and ADRs there). When **Code map** in `docs/agents/workflow.md` is not `none`, it first queries the map to locate the zones the task touches: what the map returns is a lead to verify against the code, never a fact. `flow-work` never installs the map and never commits it (its output folder must be git-ignored); if it is missing or stale, say so in one line and read the code instead. For `graphify`, found in third-party sources (check its README): output in `graphify-out/`, `graphify update .` refreshes it, and `graphify query "<question>" --graph graphify-out/graph.json` queries it. The brief also lists the tests that failed before the task (`failing before`), so the research does not blame them on the change. It checks the issue's "Preliminary notes" (libraries, connectors, APIs) against the code and the dependencies as they are today, and flags anything that no longer holds. It saves under `flow/<repo>/<id>/research` and returns:
 
 - What exists today that the task builds on (as `path:line` links).
 - An **impact map**: for each operation the task hooks into or changes (saving a record, assigning an item, sending an event, a function every caller must go through), every place in the code where that operation happens, found by searching the code for the operation itself, not taken from the issue's list. Each entry has its `path:line` and says whether the task covers it. A place the issue does not mention is an open question, never silently out of scope.
@@ -356,17 +355,9 @@ Write the report in this shape:
 2. **Files to review, in vertical order**: tests → entry point → logic → data. One `path:line` link per file, with one line on what changed. The user reviews the code; do not ask them to skip it.
 3. **Short summary** at the end: three lines at most.
 
-**Close in one round.** The report is followed by several small decisions: ticking the met criteria, the ADR drafts, the Engram export and opening the PR (with the move to "in review"). Ask the ones that apply together, right after the report, as in `../flow-setup/asking-questions.md`, instead of one stop each. Then carry out what the user accepted in the order below, stopping only where a commit command has to be run.
+**Close in one round.** The report is followed by several small decisions: ticking the met criteria, the ADR drafts and opening the PR (with the move to "in review"). Ask the ones that apply together, right after the report, as in `../flow-setup/asking-questions.md`, instead of one stop each. Then carry out what the user accepted in the order below, stopping only where a commit command has to be run.
 
 **Write the ADRs**, before the PR. For each ADR candidate from the plan that still holds after implementation and review, draft `docs/adr/<NNNN>-<title>.md` from `references/adr-template.md` (location and language as in `docs/agents/domain.md`). Show the drafts to the user and write them once they approve; if an ADR supersedes an older one, propose updating the old one's status too. Give the commit command `git add docs/adr && git commit -m "docs(<commit-ref>): add ADR-<NNNN> <title>" && git push`. Skip this step when there are no candidates.
-
-**Sync Engram out**, before the PR. Follow **Engram sync** in `docs/agents/workflow.md`:
-
-- `ask` (default): ask whether to export this project's Engram memory to the repo, as part of the closing round.
-- `always`: export without asking.
-- `never`: skip.
-
-To export, run `engram sync` from the repo root. It writes this project's memory to `.engram/` as compressed chunks; prompts are excluded. Then give the commit command, for example `git add .engram && git commit -m "chore(<commit-ref>): sync engram memory" && git push`, and wait, as in the hard rules. The export holds every memory of this project, not only this task's notes: remind the user of that the first time.
 
 **Check the base branch.** Before opening the PR, follow `references/base-drift.md`: fetch, and if the target branch has commits the task branch lacks, propose merging it in (`git merge origin/<target>`, with the user's OK; never a rebase), then re-run the Phase 6 checks.
 
@@ -378,11 +369,11 @@ Then open the PR, if the user said yes in the closing round, with `open-pr`:
 
 Then create the summary record on the task, with the PR link, and move the task to "in review" if the user accepted it in the closing round (skip it when `move-status` is not used). The user reviews and merges the PR.
 
-**Close the state note.** Last, rewrite `flow/<repo>/<id>/state` in its closed form and, when Engram is not available, save it to the repo as the **Task memory** setting says. Read `references/state-note.md` for the closed form and the rules: the note is replaced whole (never appended to), and the task's working folder `.flow/work/<id>/` is deleted afterwards. It needs no confirmation, except the commit command when Task memory is `repo`: tell the user in one line that the task's memory is saved, and where.
+**Close the state note.** Last, rewrite `flow/<repo>/<id>/state` as the closed pointer (four lines: ref and title with the date, then task, PR and branch links). Read `references/state-note.md` for the rules: the note is replaced whole (never appended to), and the task's working files in `.flow/work/<id>/` are deleted afterwards. It needs no confirmation: tell the user in one line that the task closed and the working folder was cleaned. Nothing about the task is saved or exported as knowledge: the code, tests, ADRs and tracker records hold it.
 
 ## Phase 9: Answering the PR review
 
-When the user says the PR got review comments, or you resume a task whose closed state note links a PR that `pr-status` shows open with changes requested, read `references/pr-review.md` and follow it: read the comments with `pr-comments`, show them as a numbered table, fix what the user picks, check, re-review, and give the commit command. Replies on the PR are drafted for the user and posted only with their OK.
+When the user says the PR got review comments, or you resume a task whose closed pointer links a PR that `pr-status` shows open with changes requested, read `references/pr-review.md` and follow it: read the comments with `pr-comments`, show them as a numbered table, fix what the user picks, check, re-review, and give the commit command. Replies on the PR are drafted for the user and posted only with their OK.
 
 ## Parking or abandoning a task
 

@@ -25,7 +25,7 @@
 | 5. Tests | tests subagent | Failing tests, each for the expected reason | **Check the edge cases** (pair mode: approve every test and run the `test(<commit-ref>)` commit) |
 | 6. Implement | implement subagent(s) | Code that passes the frozen tests, and the docs it listed, updated | Answer any question not settled by the plan; `test(<commit-ref>)` and `feat(<commit-ref>)` commits |
 | 7. Review | 2 review subagents, then fix | Standards and spec reports | Choose findings, `fix`/`refactor` commit |
-| 8. Report and PR | orchestrator | Report, ADRs (`docs` commit), Engram export (`chore` commit), a base branch drift check (`git merge origin/<target>` if the target moved, never a rebase), PR and summary record | Review the code, answer the closing questions together (criteria, ADRs, Engram export, PR, move to in review), OK the merge of the target if it moved, merge the PR |
+| 8. Report and PR | orchestrator | Report, ADRs (`docs` commit), a base branch drift check (`git merge origin/<target>` if the target moved, never a rebase), PR and summary record | Review the code, answer the closing questions together (criteria, ADRs, PR, move to in review), OK the merge of the target if it moved, merge the PR |
 | 9. PR review | fix subagent | The review comments as a numbered table, the fixes, the checks and a re-review of the fix diff, drafted replies | Choose which comments to address, run the `fix` commit, OK each reply before it is posted |
 
 **You are in the loop.** Every phase ends by showing you its result and waiting for you before the next one. Anything the issue and the plan don't settle comes to you as a question with a recommendation; subagents return such questions instead of guessing.
@@ -67,7 +67,7 @@ The base branch and the name patterns live in each repo's `docs/agents/workflow.
 
 - **Harnesses and models are set per repo.** The **Harnesses** section of `docs/agents/workflow.md` lists the harnesses you have (Claude Code, OpenCode, Codex… the one you are in, or others launched through an agent manager such as Orca or Herdr), each with its strong, fast and deep models and its effort, and gives each role an ordered list of harnesses. The first one available is used; when it has no quota left, `flow-work` moves to the next and tells you. That harness works in the same checkout, gets the same brief and never commits. The split is fixed by role: nothing balances usage across subscriptions on its own. Without the section every role is a subagent of the harness you are in.
 - **Model profiles.** **standard** runs every task: each role uses its harness's strong or fast model. **deep** is only used when the orchestrator judges a task very complex and you agree: the strong roles then use their harness's deep model, for that task only. Where the harness cannot pick a model per subagent, subagents inherit the session model.
-- **A state note per task.** The orchestrator keeps `flow/<repo>/<issue>/state` up to date: the phase, the working mode, the model profile, the approved-tests reference, what is waiting on you and the commits still pending. It reads it first when a task is resumed or its context was summarised. When the PR is opened the note is rewritten in a closed form (what was built, where it lives, decisions, gotchas, open ends), and the research phase of later tasks in the same area reads it. Without Engram, the closed note goes to `.flow/memory/<issue>.md`: the **Task memory** setting in `docs/agents/workflow.md` says whether it is committed with the work (`repo`) or git-ignored on your machine (`local`, also the default when the setting is missing).
+- **A state note per task.** The orchestrator keeps `flow/<repo>/<issue>/state` up to date: the phase, the working mode, the model profile, the approved-tests reference, what is waiting on you and the commits still pending. It reads it first when a task is resumed or its context was summarised. When the PR is opened the note is rewritten as a four-line pointer (title, date, task, PR and branch links) so a later session can find the PR, and the task's working folder is deleted. It holds no knowledge: the repo keeps only what can be verified (code, tests, ADRs with their status, tracker records), and the code and tests say what they do, and the why of a non-obvious decision lives in an ADR or, only when the code cannot say it, in a one or two line comment where it applies.
 - **Notes as the shared memory.** Each subagent saves its full result under `flow/<repo>/<issue>/<phase>` and returns at most 15 lines. The orchestrator passes note keys between phases, not content, so its context stays small. Notes go to Engram when its MCP server is available, or to `.flow/work/<issue>/<phase>.md` otherwise. A role run in another harness may not have Engram: the orchestrator exports the notes it needs to `.flow/work/` first and saves its result to Engram afterwards. If a save to Engram fails, that note goes to `.flow/work/` too and you are told.
 - **Harness-neutral subagents.** The orchestrator uses whatever subagent mechanism the harness offers (`Agent` in Claude Code, `Task` in OpenCode and Cursor…). Without one, it runs each phase itself with the same discipline.
 - **One writer at a time.** Subagents that edit files run one after another; read-only ones may run in parallel.
@@ -99,14 +99,9 @@ Anyone can understand a task from the tracker alone, without the agent's notes. 
 - **Creating** these records needs no confirmation; **editing** the description or a record, and **deleting** anything, always asks you first.
 - Both records start with a note box saying they are implementation notes, not requirements (on GitHub, `[!NOTE]`; elsewhere, the tracker's equivalent). A marker lets `flow-work` find the same record every time.
 
-## Engram sync
+## Code map
 
-When the Engram CLI is installed, a project's memory can travel with the repo in `.engram/`, so another machine or teammate gets the same context. The **Engram sync** setting in `docs/agents/workflow.md` controls it (`ask`, `always` or `never`).
-
-- **In, when a branch is created.** After pulling the base or group branch, `flow-work` runs `engram sync --status` and, if there are new chunks, `engram sync --import`.
-- **Out, before the PR.** After the final report, `flow-work` offers to run `engram sync`, which exports the project's memory to `.engram/` (prompts excluded), and gives you the commit command.
-
-The export holds every memory of the project, not only the current task's notes. Check what you share before pushing a public repo.
+An optional map of the code, generated on demand and never committed. The **Code map** setting in `docs/agents/workflow.md` (`none` by default, `graphify`, `codegraph` or `other`) lets the research phase query it to find the zones a task touches. What it returns is a lead, checked against the code. `flow-work` never installs it, and its output folder must be git-ignored.
 
 ## Team visibility
 

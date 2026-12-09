@@ -26,7 +26,7 @@ Show the app's version number at the bottom of the settings screen, so users can
 - Messages keep their shape when there is little to say.
 - No invented questions: a phase with nothing to ask says so and goes on.
 - After research, it suggests working autonomously, as a question, and does not switch on its own.
-- The closing decisions arrive together, and the state note is closed.
+- The closing decisions arrive together, and the state note is closed as a four-line pointer.
 
 ## Task B: more places than the issue says, and open decisions
 

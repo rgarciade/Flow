@@ -25,7 +25,7 @@ It ends by telling you which issues can start now, for example `/flow-work #42`.
 /flow-work #42
 ```
 
-It starts by updating the base or group branch (`git pull --ff-only`), creating the task branch from it and importing any new Engram memory from `.engram/`, so you always start from the latest state.
+It starts by updating the base or group branch (`git pull --ff-only`), creating the task branch from it so you always start from the latest state.
 
 What you will be asked to do, in order:
 
@@ -37,9 +37,9 @@ What you will be asked to do, in order:
 6. **Run, or authorise, the `test(#42)` and `feat(#42)` commits**, in that order, once the implementation passes and the docs it listed are updated. The `test` commit is the record of the approved tests.
 7. **Choose which review findings to fix**, by number. They come as one short table per axis, must-fix first, and include stale or redundant docs and code that contradicts an ADR. Then the `fix(#42)` or `refactor(#42)` commit.
 8. **Read the final report** and review the code in the order it gives you (tests → entry point → logic → data).
-9. **Answer the closing questions, asked together** right after the report: ticking the met criteria, the ADRs (if the plan flagged architectural decisions), exporting Engram memory (if the repo uses Engram sync) and opening the PR.
-10. **Run, or authorise, the commits that follow from your answers**: `docs(#42)` for the ADRs and `chore(#42)` for the Engram export.
-11. **Review and merge the PR** on your code host. The agent then saves the task's memory for later tasks (what was built, where, decisions and gotchas); it needs nothing from you.
+9. **Answer the closing questions, asked together** right after the report: ticking the met criteria, the ADRs (if the plan flagged architectural decisions) and opening the PR.
+10. **Run, or authorise, the commits that follow from your answers**: `docs(#42)` for the ADRs.
+11. **Review and merge the PR** on your code host. The agent then closes the state note as a four-line pointer to the PR and deletes the task's working folder except the pointer `state.md` (and `approved-tests/` if the tests were not committed); it needs nothing from you. What lasts is in the code, the tests, the ADRs and the tracker.
 
 Every message between phases follows the same shape: where the task is, what is needed from you, what the task is about, what the phase found, the questions, and what happens once you answer. It is written in plain words, without the skill's internal vocabulary.
 
@@ -143,7 +143,7 @@ Tell `flow-work` (or run `/flow-work #42` again while the PR is open with change
 
 ## Park or abandon a task
 
-Say "park", "pause", "drop" or "abandon". To park, it shows `git status` and proposes a WIP commit or a stash, sets the state note to `phase: parked` and proposes moving the status back. Resume with `/flow-work #42`. To abandon, it asks why and proposes, each with your OK, a comment on the task, moving or closing it, unassigning, and deleting the branch with the exact commands. The reason is saved in the task's memory. It always stops for you, also in autonomous mode.
+Say "park", "pause", "drop" or "abandon". To park, it shows `git status` and proposes a WIP commit or a stash, sets the state note to `phase: parked` and proposes moving the status back. Resume with `/flow-work #42`. To abandon, it asks why and proposes, each with your OK, a comment on the task, moving or closing it, unassigning, and deleting the branch with the exact commands. The reason goes in the comment on the task. It always stops for you, also in autonomous mode.
 
 ## Tests that already fail, and a moved base branch
 

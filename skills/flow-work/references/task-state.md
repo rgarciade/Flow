@@ -16,7 +16,7 @@ Look in both places, every time. A note lands in `.flow/work/` when Engram is mi
 
 If both exist, use the one updated last and say so in one line. If neither exists, the task has no state note: where it stands is rebuilt from its branch, commits and other notes.
 
-A **closed** note starts with `<ref> <title> · closed` (see `state-note.md`). It means the PR was opened: the task is only still open if `pr-status` shows that PR open. A closed note has no progress fields and no `running:` line.
+A **closed** note (a four-line pointer) starts with `<ref> <title> · closed` (see `state-note.md`). It means the PR was opened: the task is only still open if `pr-status` shows that PR open. A closed note has no progress fields and no `running:` line. A closed pointer with no PR link (an abandoned task) is left out of the list.
 
 ## 2. Check it against the repo
 

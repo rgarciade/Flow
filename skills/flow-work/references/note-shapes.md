@@ -28,6 +28,8 @@ Read from `SKILL.md` ("Notes") and put in every subagent brief. A note is **work
   - `Checks`: one line.
 - **review**: the findings table and nothing else.
 
+**The why does not go in a note.** What must outlive the task goes where it can be verified: code and tests that say it by themselves (clear names, a test named as a behaviour sentence), an ADR for an architectural decision (superseded, never edited), or, only when the code cannot say it, a comment of one or two lines at the exact spot. Never a comment that restates the code.
+
 **Briefs are not notes.** A brief written to a file for another harness is deleted once the role has handed back. Keep nothing of it in the notes.
 
 **The state note is rewritten, not added to.** Each update replaces the whole note, in Engram and in the file. It never grows past about 12 lines: `done` is one short line per finished phase, and `decided`, `waiting on` and `pending commits` are removed as soon as they are settled.

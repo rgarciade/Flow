@@ -8,6 +8,15 @@ The skills are instructions for an agent, so a change here can change what the a
 
 **Version numbers.** While the version is 0.x, a minor version (0.2.0) may change behaviour and a patch version (0.1.1) never does.
 
+## [0.18.0] - 2026-12-09
+
+### Behaviour changes
+
+- **The repo keeps only what can be verified.** Closing a task no longer writes a note about what was built, where, decisions and gotchas. The state note becomes a four-line pointer (`<ref> <title> · closed <date>`, then task, PR and branch links), kept only so a later session can find the PR with `pr-status`. The task's `.flow/work/<id>/` folder is still cleaned: it is deleted except the pointer `state.md` (and `approved-tests/` if the tests were not committed). The code, the tests, the ADRs and the tracker records are what lasts.
+- **The `Task memory` and `Engram sync` settings are removed.** `flow-work` no longer writes `.flow/memory/<id>.md`, no longer imports or exports `.engram/`, and the research phase no longer reads closed notes of earlier tasks. Existing `.flow/memory/` files are no longer read and can be deleted; the two settings in an existing `workflow.md` are ignored.
+- **The why lives in the code.** Briefs now say: names, types, structure and tests carry the meaning, and test names are behaviour sentences; comments are the exception, only when the code cannot say it, in one or two lines at that spot; no comment restates the code; an architectural decision goes to an ADR (superseded, never edited). The Standards review reports, as optional, a non-obvious decision or gotcha with neither a nearby comment nor an ADR, and comments that restate the code or run long.
+- **New optional `Code map` setting.** `none` (default), `graphify`, `codegraph` or `other`. When set, the research phase queries the map to locate the zones a task touches and treats what it returns as a lead to verify against the code. `flow-work` never installs it or commits it; its output folder must be git-ignored. `flow-setup` asks about it with its other questions.
+
 ## [0.17.0] - 2026-11-23
 
 ### Behaviour changes
@@ -217,6 +226,7 @@ The first tagged version. It gathers everything up to this point; the list below
 - The rules for the task's records and for team visibility moved from `flow-work`'s `SKILL.md` to its `references/` folder. Their content is the same.
 - `install.sh --project` writes the version tag to `.flow-version` instead of a bare commit hash.
 
+[0.18.0]: https://github.com/rgarciade/Flow/tree/v0.18.0
 [0.17.0]: https://github.com/rgarciade/Flow/tree/v0.17.0
 [0.16.0]: https://github.com/rgarciade/Flow/tree/v0.16.0
 [0.15.0]: https://github.com/rgarciade/Flow/tree/v0.15.0

@@ -17,7 +17,7 @@ In autonomous mode, chain the phases without stopping for routine confirmations:
 - **The baseline run still happens** (Phase 2), and its failing tests are in the report.
 - **The state note is still kept.** Update it at the end of every phase, as in pair work: it is what lets the task continue if the session is interrupted.
 - **Tests stay frozen.** With no test gate, record the tests with the `.flow/work/<id>/approved-tests/` manifest right after writing them, and check them against it as usual.
-- **Commits come at the end.** Instead of a commit command per phase, give the user the `test`, `feat` and `fix`/`refactor` commands (and `chore` for an Engram export) together with the final report, each ending with `&& git push`.
+- **Commits come at the end.** Instead of a commit command per phase, give the user the `test`, `feat` and `fix`/`refactor` commands together with the final report, each ending with `&& git push`.
 - **The final report is never skipped.** It also lists every assumption you made on the user's behalf, so they can check them.
 
 The user can leave autonomous mode at any moment ("stop", "back to pair mode"). Go back to stopping at every phase from there.

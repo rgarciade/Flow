@@ -21,4 +21,4 @@ Ask which one it is if it is not clear: **park** (come back later) or **abandon*
    - moving the status back, or closing the task (`move-status`);
    - unassigning (`assign`);
    - deleting the branch, locally and on the remote, with the exact commands for the user to run: `git branch -d <branch>` (or `-D`) and `git push origin --delete <branch>`. If it has unmerged commits, say so.
-3. **Close the state note** in its closed form (`references/state-note.md`), with the reason under `open:` and what was learned in `gotchas:`, so later tasks in the same area learn from it. Without a PR, leave the PR link empty.
+3. **Close the state note** as the closed pointer (`references/state-note.md`). The reason and what was learned go in the comment on the task (step 2), which is the record that lasts. Without a PR, leave the PR link empty.

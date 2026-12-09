@@ -6,7 +6,7 @@
 |---|---|---|
 | An agent harness with [Agent Skills](https://agentskills.io/specification) support | Runs the skills | Claude Code, OpenCode, Codex CLI, Cursor, Gemini CLI |
 | Access to your task tracker and code host | Reading and updating tasks, opening PRs | A CLI (`gh`, `glab`, `jira`, `az`…), an MCP server or an API token. For the GitHub example: [GitHub CLI](https://cli.github.com) 2.94+, `gh auth status` |
-| [Engram](https://github.com/Gentleman-Programming/engram) MCP server and CLI (recommended) | Shared notes between the orchestrator and its subagents; optional memory sync through git (`.engram/`) | Without it, notes go to `.flow/work/` in the repo and sync is off |
+| [Engram](https://github.com/Gentleman-Programming/engram) MCP server and CLI (recommended) | Shared notes between the orchestrator and its subagents | Without it, notes go to `.flow/work/` in the repo |
 | [i-have-adhd](https://github.com/ayghri/i-have-adhd) skill (included) | Formatting rules for the messages `flow-work` writes to you: action first, numbered steps, no preamble | `install.sh` installs a copy (MIT, in `vendor/`) next to the flow skills. If you already have a skill of that name, yours is kept and used |
 
 Any task tracker works: `flow-setup` records how to reach it (CLI, API or MCP server). The GitHub example uses the GitHub CLI; on GitHub, native sub-issues and issue dependencies are used when available.
@@ -24,7 +24,7 @@ git clone <this-repo> flow && cd flow
 | `./install.sh --claude <config-dir>` | `<config-dir>/skills/` | Symlinks to this repo | Claude Code (that profile) |
 | `./install.sh --dir <skills-dir>` | Any skills folder | Symlinks to this repo | Whatever reads that folder |
 
-- **Without cloning.** `npx github:rgarciade/Flow --project <repo>` runs the same script, and running it again updates the repo. Add `#v0.17.0` to the name to pin a version (`npx github:rgarciade/Flow#v0.17.0 --project <repo>`). It needs Node, and only `--project` works: the other modes link to this folder, which npx deletes, so for them clone the repo.
+- **Without cloning.** `npx github:rgarciade/Flow --project <repo>` runs the same script, and running it again updates the repo. Add `#v0.18.0` to the name to pin a version (`npx github:rgarciade/Flow#v0.18.0 --project <repo>`). It needs Node, and only `--project` works: the other modes link to this folder, which npx deletes, so for them clone the repo.
 - **Symlinked installs** update with a `git pull` here.
 - **Project installs** are copies, so the project works on any machine and in CI. Run the command again to update them, then commit. Each skill's `.flow-version` file records the `flow` version it came from: a tag such as `v0.1.0`, or the tag plus the commits after it (`v0.1.0-3-gb44f7bd`). Look that version up in the [changelog](../CHANGELOG.md) to see what changed since your copy, behaviour changes first. Commit `flow` before installing, or the version ends in `-dirty`.
 - **Check before updating.** Add `--dry-run` to any command (`npx github:rgarciade/Flow --project <repo> --dry-run`) to see what it would copy, update or skip, and from which version to which, without changing anything. An update replaces each skill folder whole, so the dry run also lists the files you edited in the project's copies since they were installed, which the update would overwrite. It knows this from the `.flow-manifest` file each skill gets on install (commit it with the skill). Copies installed before 0.13.0 have none, so for them it says it can't tell.
@@ -72,12 +72,12 @@ Tasks and pull requests can live in different places (Jira tasks, GitHub PRs): t
 
 Open your agent inside the project and run `flow-setup` (`/flow-setup` in Claude Code).
 
-It explores the repo, asks its questions in batches (selectors when your agent supports them, otherwise a numbered list) with a proposed answer for each (base branch, branch names, languages, test commands, test file globs, labels, Engram sync, task memory, status tracking, docs folder, and in a round of its own the harnesses and models: which harnesses you use, their models, the default working mode and who takes each role) and shows you a draft before writing:
+It explores the repo, asks its questions in batches (selectors when your agent supports them, otherwise a numbered list) with a proposed answer for each (base branch, branch names, languages, test commands, test file globs, labels, code map, status tracking, docs folder, and in a round of its own the harnesses and models: which harnesses you use, their models, the default working mode and who takes each role) and shows you a draft before writing:
 
 ```
 docs/agents/tracker.md         how every task operation is done in your tracker
 docs/agents/domain.md          where the glossary and ADRs live
-docs/agents/workflow.md        base branch, branch names, languages, models, harnesses, commands, Engram sync, task memory, docs
+docs/agents/workflow.md        base branch, branch names, languages, models, harnesses, commands, code map, docs
 AGENTS.md or CLAUDE.md         a short "## Agent skills" block pointing at the above
 <docs>/README.md               a reading guide for the project docs (only if the docs folder already exists)
 ```
