@@ -73,6 +73,8 @@ Say in one line what each setting is for when its name does not explain it (harn
 9. Docs: the folder for the project's own documentation (default `docs/`, or an existing one you found) and whether `AGENTS.md`, `CLAUDE.md` or `CONTRIBUTING.md` already says which documents to update when code changes. If it does, record where; those rules win. `none` turns the docs step off. If the docs folder already exists, propose adding its reading guide: a `README.md` from [docs-readme-template.md](docs-readme-template.md), or its note merged into an existing index, with the "Contents" list filled from the documents already there. If the folder does not exist yet, don't create it: `flow-work` does so with the first document.
 10. Harnesses and models: see the next section. Ask it after the questions above, as its own round.
 
+Don't ask about **Before/after**: write `auto`, and say in one line that PRs will show visual and API changes before and after, and that `off` in `workflow.md` turns it off.
+
 ## Harnesses and models
 
 Used on a first setup, and on its own when the user runs `flow-setup` to change who does the work or which models they use. It fills the **Harnesses** section of `workflow.md`: the working mode, the harnesses the user has with their models, and who takes each role. Read [asking-questions.md](asking-questions.md) first. On a change, read the current section and start from its values.

@@ -130,6 +130,19 @@ After research, `flow-work` may report that the task does not fit one session as
 - **(a) Keep this task small**: trim it to the first slice and create the rest as new issues for later.
 - **(b) Turn it into a parent**: the task becomes the parent, the slices become its children, and work continues on a group branch with the first child.
 
+## See the change before and after
+
+When a task changes a screen or an API response, its pull request shows it before and after: screenshots and a short video, or the old and new JSON with the changed lines marked. `flow-work` does it without asking, always with fake data.
+
+- **The first time in a repo**, it writes `docs/agents/before-after.mjs`: how the app starts and where its fake data comes from. It is committed and reused.
+- **Not for this task**: say so ("no before/after").
+- **Never in this repo**: set `Before/after in PRs` to `off` in `docs/agents/workflow.md`.
+- **On its own**: `/flow-before-after` compares the current branch with its base, with no task needed.
+
+See what it looks like, for a screen and for an API, in the [examples](../examples/before-after/README.md).
+
+It needs Node 20 or later and, for screenshots, Playwright in the project. An API needs a throwaway database for each side; without one, the comparison is skipped and the pull request says so.
+
 ## After you merge a PR
 
 Tell `flow-work` it is merged.
@@ -139,7 +152,23 @@ Tell `flow-work` it is merged.
 
 ## The PR got review comments
 
-Tell `flow-work` (or run `/flow-work #42` again while the PR is open with changes requested). It reads the comments from the code host and shows them as a numbered table: what each one asks and what it proposes (fix, discuss or decline, with the reason). You choose which to address. Then it fixes them, runs the checks, re-reviews the fix and gives you the `fix` commit command. Replies on the PR are drafted for you and posted only with your OK. A comment that changes a requirement or an approved test goes through the same steps as in the plan phase.
+Run `/flow-work #42` again, from the same agent or any other one with flow. It works with any comment, also your own: nobody has to press "Request changes".
+
+1. **It explains before touching anything.** For each comment: what it says, whether it is right after checking the code, and what kind it is.
+2. **It proposes what to do**, and you choose:
+
+   | The comment is… | What happens |
+   |---|---|
+   | an error | a test that shows it, then the fix |
+   | a small improvement | the fix |
+   | a change of behaviour | back to the plan for that part, then tests and code |
+   | something for later | a new task in your tracker |
+   | a question, or a comment that turns out to be wrong | a reply that explains why |
+
+3. **It redoes only the steps those comments need**, checks and reviews the new changes, and gives you the commit commands.
+4. **It drafts the replies**, and posts them only with your OK.
+
+If more comments arrive, run it again: it skips the ones already dealt with.
 
 ## Park or abandon a task
 

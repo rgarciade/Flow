@@ -1,12 +1,12 @@
 # Flows
 
-`flow` is **Issue-Driven Development**: every piece of work starts from a task in your tracker (GitHub Issues, Jira, Linear… see [setup](setup.md#task-trackers)) and stays tied to it, from the branch name to the pull request. This page shows how the pieces fit together. The skills themselves are the source of truth: [flow-setup](../skills/flow-setup/SKILL.md), [flow-backlog](../skills/flow-backlog/SKILL.md), [flow-work](../skills/flow-work/SKILL.md), and the read-only [flow-status](../skills/flow-status/SKILL.md).
+`flow` is **Issue-Driven Development**: every piece of work starts from a task in your tracker (GitHub Issues, Jira, Linear… see [setup](setup.md#task-trackers)) and stays tied to it, from the branch name to the pull request. This page shows how the pieces fit together. The skills themselves are the source of truth: [flow-setup](../skills/flow-setup/SKILL.md), [flow-backlog](../skills/flow-backlog/SKILL.md), [flow-work](../skills/flow-work/SKILL.md), the read-only [flow-status](../skills/flow-status/SKILL.md), and [flow-before-after](../skills/flow-before-after/SKILL.md), which `flow-work` runs before opening a pull request.
 
 ## Overview
 
-<p align="center"><img src="diagrams/overview.svg" alt="The three skills and the files they read and write" width="900"></p>
+<p align="center"><img src="diagrams/overview.svg" alt="How flow works: set up once, plan tasks, build one task, review and merge, then the next task" width="900"></p>
 
-- `flow-setup` runs once per repo and writes `docs/agents/*.md`.
+- `flow-setup` runs once per repo and writes `docs/agents/*.md`: what flow remembers about your project.
 - `flow-backlog` turns ideas into tasks in your tracker and never writes code.
 - `flow-work` takes one issue to a pull request.
 - Both `flow-backlog` and `flow-work` read `docs/agents/*.md`, and offer to run `flow-setup` when `workflow.md` is missing.
@@ -25,8 +25,8 @@
 | 5. Tests | tests subagent | Failing tests, each for the expected reason | **Check the edge cases** (pair mode: approve every test and run the `test(<commit-ref>)` commit) |
 | 6. Implement | implement subagent(s) | Code that passes the frozen tests, and the docs it listed, updated | Answer any question not settled by the plan; `test(<commit-ref>)` and `feat(<commit-ref>)` commits |
 | 7. Review | 2 review subagents, then fix | Standards and spec reports | Choose findings, `fix`/`refactor` commit |
-| 8. Report and PR | orchestrator | Report, ADRs (`docs` commit), a base branch drift check (`git merge origin/<target>` if the target moved, never a rebase), PR and summary record | Review the code, answer the closing questions together (criteria, ADRs, PR, move to in review), OK the merge of the target if it moved, merge the PR |
-| 9. PR review | fix subagent | The review comments as a numbered table, the fixes, the checks and a re-review of the fix diff, drafted replies | Choose which comments to address, run the `fix` commit, OK each reply before it is posted |
+| 8. Report and PR | orchestrator | A before/after of the screens or API responses that changed ([flow-before-after](../skills/flow-before-after/SKILL.md)), report, ADRs (`docs` commit), a base branch drift check (`git merge origin/<target>` if the target moved, never a rebase), PR and summary record | Review the code, answer the closing questions together (criteria, ADRs, PR, move to in review), OK the merge of the target if it moved, merge the PR |
+| 9. PR review | the roles each comment needs | Every comment explained (what it says, whether it is right, what kind it is), then only the phases it needs again: plan, tests, code or a small fix; new tasks for what does not belong here; drafted replies ([how it works](usage.md#the-pr-got-review-comments)) | Run `/flow-work <ref>` when there are comments, from any agent; choose what to do with each one, run the commits, OK each reply before it is posted |
 
 **You are in the loop.** Every phase ends by showing you its result and waiting for you before the next one. Anything the issue and the plan don't settle comes to you as a question with a recommendation; subagents return such questions instead of guessing.
 

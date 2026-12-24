@@ -78,7 +78,7 @@ It explores the repo, asks its questions in batches (selectors when your agent s
 ```
 docs/agents/tracker.md         how every task operation is done in your tracker
 docs/agents/domain.md          where the glossary and ADRs live
-docs/agents/workflow.md        base branch, branch names, languages, models, harnesses, commands, code map, docs
+docs/agents/workflow.md        base branch, branch names, languages, models, harnesses, commands, code map, docs, before/after
 AGENTS.md or CLAUDE.md         a short "## Agent skills" block pointing at the above
 <docs>/README.md               a reading guide for the project docs (only if the docs folder already exists)
 ```

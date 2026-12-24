@@ -19,7 +19,7 @@ Un pequeño conjunto de [Agent Skills](https://agentskills.io/specification) par
 > `flow` es estrictamente un flujo **desde las tareas**. El desarrollo dirigido por especificaciones parte de una especificación; `flow` parte de una tarea de tu gestor de tareas (un issue). No se construye nada sin ella: cada rama, test, commit y pull request pertenece a un issue, y el issue sigue siendo la fuente de verdad de lo que se pidió y de cómo se construyó.
 
 <p align="center">
-  <img src="docs/diagrams/overview.svg" alt="Las tres skills de flow y los archivos que leen y escriben" width="900">
+  <img src="docs/diagrams/overview.svg" alt="Cómo funciona flow: configurar una vez, planificar tareas, desarrollar una, revisar y fusionar, y a por la siguiente" width="900">
 </p>
 
 ## Las skills
@@ -32,6 +32,8 @@ Un pequeño conjunto de [Agent Skills](https://agentskills.io/specification) par
   Lleva una tarea de la rama al PR: investigar → planificar → tests (con tu OK) → implementar + documentar → revisar → ADR → PR.
 - **[`flow-status`](skills/flow-status/SKILL.md)** · _Dónde te quedaste_  
   Solo lectura: lista las tareas en curso del repo y sus worktrees, qué espera cada una y el comando para seguirla. Útil después de cerrar la sesión o las terminales.
+- **[`flow-before-after`](skills/flow-before-after/SKILL.md)** · _Enseñar el cambio en el PR_  
+  Arranca la rama base y tu código a la vez y pone la diferencia en el PR: capturas y un vídeo de una pantalla, o el JSON antiguo y el nuevo de una API. `flow-work` la usa por su cuenta; para desactivarla, pon `Before/after in PRs` en `off` en `workflow.md`. [Ver ejemplos](examples/before-after/README.md).
 
 `flow-backlog` y `flow-work` comprueban primero si existe `docs/agents/workflow.md` y, si falta, se ofrecen a ejecutar `flow-setup`.
 

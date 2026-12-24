@@ -75,4 +75,5 @@ Summary record template:
 - **Tests that failed before the task**: <none, or the list or count>
 - **ADRs**: <ADR-NNNN title, or none>
 - **Docs**: <documents created or updated, or none>
+- **PR comments handled**: <comment link: result, flow's reply link; one line each> (omit until there are some)
 ```

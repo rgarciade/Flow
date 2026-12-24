@@ -88,6 +88,12 @@ An optional map of the code, generated on demand and never committed. When set, 
 - **Test file globs**: `<glob>`, `<glob>`
 - Approved tests are never edited during implementation. The check is `git diff <approved-tests-commit> -- <globs>`, which must be empty.
 
+## Before/after
+
+Pull requests that change a screen or an API response show it before and after: screenshots and a video, or the old and new JSON. `flow-before-after` does it on its own, with fake data, using `docs/agents/before-after.mjs` (created the first time).
+
+- **Before/after in PRs**: `auto`. Set it to `off` to turn it off; a missing setting means `auto`. For one task only, tell the agent you don't want it.
+
 ## Labels
 
 - Applied when creating tasks: `<labels, or none>`
