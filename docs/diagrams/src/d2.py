@@ -18,7 +18,7 @@ ph(366,B,"4","Plan",["strong, docs + ADRs"],gate="confirm plan")
 ph(198,B,"5","Tests",["strong, tests only"],gate="edge cases only")
 ph(30,B,"6","Implement",["fast, code + docs"],commit="test + feat commits")
 ph(30,C,"7","Review",["checks docs + ADRs"],gate="choose findings",commit="fix / refactor commit")
-ph(198,C,"8","Report + PR",["base check, ADRs"],gate="open PR?")
+ph(198,C,"8","Report + PR",["before/after,","base check, ADRs"],gate="open PR?")
 D4=470
 ph(198,D4,"9","PR review",["answer comments"],gate="choose comments",commit="fix commit")
 d.box(534,D4,W+170,H,"Park or abandon",["at any phase, on your OK:","state note parked or closed"],dash=True,tsize=12)

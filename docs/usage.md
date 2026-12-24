@@ -130,6 +130,19 @@ After research, `flow-work` may report that the task does not fit one session as
 - **(a) Keep this task small**: trim it to the first slice and create the rest as new issues for later.
 - **(b) Turn it into a parent**: the task becomes the parent, the slices become its children, and work continues on a group branch with the first child.
 
+## See the change before and after
+
+When a task changes a screen or an API response, its pull request shows it before and after: screenshots and a short video, or the old and new JSON with the changed lines marked. `flow-work` does it without asking, always with fake data.
+
+- **The first time in a repo**, it writes `docs/agents/before-after.mjs`: how the app starts and where its fake data comes from. It is committed and reused.
+- **Not for this task**: say so ("no before/after").
+- **Never in this repo**: set `Before/after in PRs` to `off` in `docs/agents/workflow.md`.
+- **On its own**: `/flow-before-after` compares the current branch with its base, with no task needed.
+
+See what it looks like, for a screen and for an API, in the [examples](../examples/before-after/README.md).
+
+It needs Node 20 or later and, for screenshots, Playwright in the project. An API needs a throwaway database for each side; without one, the comparison is skipped and the pull request says so.
+
 ## After you merge a PR
 
 Tell `flow-work` it is merged.

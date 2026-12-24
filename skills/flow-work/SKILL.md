@@ -341,6 +341,8 @@ Then give the commit command (`fix(<commit-ref>): …` or `refactor(<commit-ref>
 
 ## Phase 8: Final report and PR
 
+**Before/after, first.** If the change shows in a screen or in an API response, read `../flow-before-after/SKILL.md` and follow it, in every mode and without asking. Skip it when the user said no for this task, or when **Before/after in PRs** is `off` in `docs/agents/workflow.md` (a missing setting means `auto`). A defect it shows is fixed before the report, like a failed check in Phase 6. Its project file, if it is new, goes in a commit command. The result goes in the PR body; if it could not be made, the PR says why in one line.
+
 Write the report in this shape:
 
 1. **Detailed summary** at the top:

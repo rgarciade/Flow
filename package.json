@@ -1,7 +1,7 @@
 {
   "name": "flow-skills",
   "version": "0.18.0",
-  "description": "Agent skills for issue-driven development: flow-setup, flow-backlog, flow-work and flow-status.",
+  "description": "Agent skills for issue-driven development: flow-setup, flow-backlog, flow-work, flow-status and flow-before-after.",
   "license": "MIT",
   "private": true,
   "bin": {

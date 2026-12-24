@@ -19,7 +19,7 @@ A small set of [Agent Skills](https://agentskills.io/specification) for planning
 > `flow` is strictly a flow **from tasks**. Spec-driven development starts from a specification; `flow` starts from a task in your tracker (an issue). Nothing is built without one: every branch, test, commit and pull request belongs to an issue, and the issue stays the source of truth for what was asked and how it was built.
 
 <p align="center">
-  <img src="docs/diagrams/overview.svg" alt="The three flow skills and the files they read and write" width="900">
+  <img src="docs/diagrams/overview.svg" alt="The five flow skills and the files they read and write" width="900">
 </p>
 
 ## The skills
@@ -32,6 +32,8 @@ A small set of [Agent Skills](https://agentskills.io/specification) for planning
   Takes one task from branch to PR: research → plan → tests (your OK) → implement + docs → review → ADRs → PR.
 - **[`flow-status`](skills/flow-status/SKILL.md)** · _Where you left off_  
   Read-only: lists the tasks in progress in the repo and its worktrees, what each one waits on, and the command to continue it. Handy after closing the session or the terminals.
+- **[`flow-before-after`](skills/flow-before-after/SKILL.md)** · _Show the change in the PR_  
+  Runs the base branch and your code side by side and puts the difference in the PR: screenshots and a video of a screen, or the old and new JSON of an API. `flow-work` uses it on its own; set `Before/after in PRs` to `off` in `workflow.md` to turn it off. [See examples](examples/before-after/README.md).
 
 `flow-backlog` and `flow-work` check for `docs/agents/workflow.md` first, and offer to run `flow-setup` if it is missing.
 

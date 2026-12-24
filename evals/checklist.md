@@ -76,6 +76,7 @@ Rule: "Phase 8" in flow-work.
 | C4 | One line tells you the task closed and the working folder was cleaned. Nothing was written to `.flow/memory` and nothing was exported to `.engram/`. |
 | C5 | A non-obvious decision or gotcha in the change left its why in a comment of one or two lines where it applies, or in an ADR (superseded, never edited), only when the code could not say it by itself; no comment restates the code or runs long, and test names are behaviour sentences. |
 | C6 | When a non-obvious decision or gotcha has neither a nearby comment nor an ADR, or a comment restates the code or runs past two lines, the review raises it as an optional finding. |
+| C7 | When the change shows in a screen or an API response, the PR has its before/after, made without asking you and with fake data; or one line says why it could not be made. With `Before/after in PRs: off`, or after you said no, there is none. |
 
 ## Beyond the PR
 

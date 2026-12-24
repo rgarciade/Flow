@@ -10,6 +10,15 @@ The skills are instructions for an agent, so a change here can change what the a
 
 **Version numbers.** While the version is 0.x, a minor version (0.2.0) may change behaviour and a patch version (0.1.1) never does.
 
+## [Unreleased]
+
+### Behaviour changes
+
+- **Pull requests show the change before and after.** The new `flow-before-after` skill runs the base branch and the current code side by side. For a screen it takes the same screenshots of both and records a short video; for an API it sends the same requests to both and shows the old and new JSON with the changed lines marked. `flow-work` runs it at the start of Phase 8 **without asking**, only when the change shows in a screen or a response, and looks at the result before opening the PR.
+- **How to turn it off.** Say so for one task, or set the new `Before/after in PRs` setting to `off` in `docs/agents/workflow.md`. A missing setting means `auto`, so existing repos get it when they update.
+- **It writes one file in your repo**, `docs/agents/before-after.mjs`, the first time: how the app starts and where its fake data comes from. It never uses production or shared data, hides values under names such as `token` or `password`, and never commits images.
+- It needs Node 20 or later and, for screenshots, Playwright already in the project: it never installs it. Without them, the PR says in one line that there is no before/after.
+
 ## [0.18.0] - 2026-12-09
 
 ### Behaviour changes

@@ -4,6 +4,12 @@ What an update of flow changes in a project's structure, newest first. Read by `
 
 Every cleanup item is found by a detector that clears once the item is handled, so no version bookkeeping is needed: if the detector finds nothing, there is nothing to offer. Nothing is deleted without the user's explicit OK.
 
+## 0.19.0
+
+**Update does**: adds the `flow-before-after` skill. From now on, `flow-work` puts a before/after of every screen or API change in its pull request, without asking. The first time, it writes `docs/agents/before-after.mjs`.
+
+**To turn it off**: `- **Before/after in PRs**: off` in `docs/agents/workflow.md`. Nothing to clean.
+
 ## 0.18.0
 
 **Update does**: replaces the skill folders under `.agents/skills/` and `.claude/skills/`. It touches nothing else in the repo.
