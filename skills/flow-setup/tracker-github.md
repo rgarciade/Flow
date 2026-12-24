@@ -44,7 +44,7 @@ Operations marked **asks** always need the user's OK first.
 | `closing-reference` | `Closes #<id>` in the PR body | GitHub closes the issue when the PR merges into the default branch; for other targets, `move-status` to done after the merge |
 | `open-pr` | `gh pr create --base <target> --title "<title>" --body-file <file>` | |
 | `pr-status` | `gh pr list --head <branch> --state all --json number,state,baseRefName,mergedAt,reviewDecision` | is the task's PR open, merged, and into which branch; `reviewDecision` is `CHANGES_REQUESTED` when changes are asked |
-| `pr-comments` | `gh pr view <pr> --comments` for the conversation, and `gh api repos/{owner}/{repo}/pulls/<pr>/comments` for the inline comments | read-only |
+| `pr-comments` | `gh pr view <pr> --comments` for the conversation, and `gh api --paginate repos/{owner}/{repo}/pulls/<pr>/comments` for the inline comments. Which threads are resolved: `gh api graphql -f query='query{repository(owner:"<owner>",name:"<repo>"){pullRequest(number:<pr>){reviewThreads(first:100){nodes{isResolved comments(first:1){nodes{url}}}}}}}'` | read-only |
 | `task-url` | `https://github.com/<owner>/<repo>/issues/<id>` | |
 
 ## Status

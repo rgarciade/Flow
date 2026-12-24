@@ -1,5 +1,5 @@
 from lib import *
-d=D(900,560,"overview","How flow works","Four steps from an idea to merged code: flow-setup asks once how you work, flow-backlog turns ideas into tasks, flow-work builds one task with you, and you review and merge the pull request; then the next task starts. What flow-setup learned about the project is reused by the other skills. flow-status and flow-before-after help along the way.")
+d=D(900,560,"overview","How flow works","Four steps from an idea to merged code: flow-setup asks once how you work, flow-backlog turns ideas into tasks, flow-work builds one task with you, and you review and merge the pull request; comments on it go back to flow-work, and then the next task starts. What flow-setup learned about the project is reused by the other skills. flow-status and flow-before-after help along the way.")
 d.header("HOW FLOW WORKS","From an idea to merged code, one task at a time")
 W,H,GAP,Y=192,182,24,104
 def step(i,title,who,lines,you=None,main=False):
@@ -15,11 +15,12 @@ def step(i,title,who,lines,you=None,main=False):
 c1=step(0,"Set up","flow-setup",["Only once per project.","It asks how you work","and remembers it."],"YOU ANSWER")
 c2=step(1,"Plan","flow-backlog",["Tell it your ideas.","It writes them as clear","tasks. No code yet."],"YOU APPROVE THE TASKS")
 c3=step(2,"Build","flow-work",["Takes one task: plan,","tests, code and review.","Opens a pull request."],"YOU APPROVE THE PLAN",main=True)
-c4=step(3,"Merge","pull request",["Shows what changed,","before and after, so","it is quick to review."],"YOU REVIEW AND MERGE")
+c4=step(3,"Merge","pull request",["See what changed, before","and after. Any comments?","Run flow-work again."],"YOU REVIEW AND MERGE")
 for i in range(3):
     x=30+i*(W+GAP)+W
     d.path([(x,Y+H/2),(x+GAP,Y+H/2)])
 d.path([(c4,Y),(c4,80),(c3,80),(c3,Y)],dash=True);d.label((c3+c4)/2,83,"NEXT TASK")
+d.path([(c4,Y+H),(c4,314),(c3+44,314),(c3+44,Y+H)],dash=True);d.label((c3+44+c4)/2,317,"COMMENTS ON IT")
 # what flow remembers
 MY=340
 d.box(30,MY,840,72,"")

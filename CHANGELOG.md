@@ -18,6 +18,11 @@ The skills are instructions for an agent, so a change here can change what the a
 - **How to turn it off.** Say so for one task, or set the new `Before/after in PRs` setting to `off` in `docs/agents/workflow.md`. A missing setting means `auto`, so existing repos get it when they update.
 - **It writes one file in your repo**, `docs/agents/before-after.mjs`, the first time: how the app starts and where its fake data comes from. It never uses production or shared data, hides values under names such as `token` or `password`, and never commits images.
 - It needs Node 20 or later and, for screenshots, Playwright already in the project: it never installs it. Without them, the PR says in one line that there is no before/after.
+- **Comments on the PR: run `/flow-work <ref>` again, from any agent.** It now reads any comment, not only when changes were requested. Before touching anything it explains each one: what it says, whether it is right, and whether it is an error, an improvement, a change of behaviour or something for a new task. Then it goes back only to the phases needed (plan, tests or code); before, everything was treated as a small fix.
+
+### Changed
+
+- The overview diagram tells how flow works in four steps, for someone who does not know it yet.
 
 ## [0.18.0] - 2026-12-09
 

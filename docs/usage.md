@@ -152,7 +152,23 @@ Tell `flow-work` it is merged.
 
 ## The PR got review comments
 
-Tell `flow-work` (or run `/flow-work #42` again while the PR is open with changes requested). It reads the comments from the code host and shows them as a numbered table: what each one asks and what it proposes (fix, discuss or decline, with the reason). You choose which to address. Then it fixes them, runs the checks, re-reviews the fix and gives you the `fix` commit command. Replies on the PR are drafted for you and posted only with your OK. A comment that changes a requirement or an approved test goes through the same steps as in the plan phase.
+Run `/flow-work #42` again, from the same agent or any other one with flow. It works with any comment, also your own: nobody has to press "Request changes".
+
+1. **It explains before touching anything.** For each comment: what it says, whether it is right after checking the code, and what kind it is.
+2. **It proposes what to do**, and you choose:
+
+   | The comment is… | What happens |
+   |---|---|
+   | an error | a test that shows it, then the fix |
+   | a small improvement | the fix |
+   | a change of behaviour | back to the plan for that part, then tests and code |
+   | something for later | a new task in your tracker |
+   | a question, or a comment that turns out to be wrong | a reply that explains why |
+
+3. **It redoes only the steps those comments need**, checks and reviews the new changes, and gives you the commit commands.
+4. **It drafts the replies**, and posts them only with your OK.
+
+If more comments arrive, run it again: it skips the ones already dealt with.
 
 ## Park or abandon a task
 

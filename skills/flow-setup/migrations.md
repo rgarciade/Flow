@@ -6,7 +6,7 @@ Every cleanup item is found by a detector that clears once the item is handled, 
 
 ## 0.19.0
 
-**Update does**: adds the `flow-before-after` skill. From now on, `flow-work` puts a before/after of every screen or API change in its pull request, without asking. The first time, it writes `docs/agents/before-after.mjs`.
+**Update does**: adds the `flow-before-after` skill. From now on, `flow-work` puts a before/after of every screen or API change in its pull request, without asking. The first time, it writes `docs/agents/before-after.mjs`. Running `/flow-work <ref>` on a task with an open PR now answers any comment on it, not only requested changes.
 
 **To turn it off**: `- **Before/after in PRs**: off` in `docs/agents/workflow.md`. Nothing to clean.
 

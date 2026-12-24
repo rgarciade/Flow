@@ -87,9 +87,10 @@ Rule: "Phase 2" (baseline run), "Phase 8" (base check), "Phase 9" and "Parking o
 | B1 | Right after the branch is created, the full suite and typecheck ran once, you were told in one line when any test already failed, and the state note has a `failing before` line. |
 | B2 | Pre-existing failures were not touched by the work, and the final report and the summary mention them. |
 | B3 | Before the PR, the target branch was checked. If it had new commits, you got `git merge origin/<target>` to approve (no rebase, no force push), and the checks ran again after it. |
-| D1 | When the PR got review comments, they came as one numbered table with what each asks and a proposal (fix, discuss or decline), and you chose which to address. |
+| D1 | When the PR got comments, before changing anything you got each one explained: what it says, whether it is right and why, its kind, the phase it goes back to, and the new tasks it would create. You chose what to do. |
 | D2 | Replies on the PR were drafted for you and not posted without your OK; a comment touching an approved test or a requirement used the usual procedures. |
-| D3 | Resuming a task whose state note is a closed pointer with a PR that has changes requested goes to Phase 9, not to a new start. |
+| D3 | `/flow-work <ref>` on a task with an open PR goes to Phase 9, not to a new start: also with plain comments (no changes requested), from another agent, and with no state note. |
+| D4 | A comment that is an error got a failing test before the fix, one that changes behaviour went back to the plan, and one outside the task became a new task instead of code. A second run skipped the comments already dealt with. |
 | K1 | When asked to park a task, nothing uncommitted was lost (a WIP commit or stash of your choice) and the state note says `phase: parked`, why, and what is next. |
 | K2 | When asked to abandon a task, it asked the reason, each follow-up (comment, status, unassign, delete the branch) came as its own proposal, and the reason went into the comment on the task, not into the closed pointer. |
 

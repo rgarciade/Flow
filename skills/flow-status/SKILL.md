@@ -18,7 +18,7 @@ Show the user, in one message, every `flow-work` task that is still open here, a
 ## 1. Preflight
 
 1. Read `docs/agents/workflow.md`. If it does not exist, tell the user that flow is not set up in this repo, suggest `/flow-setup`, and stop.
-2. Read the tracker file (`docs/agents/tracker.md`, or the shared path in `workflow.md`), for `view-task` and `pr-status`.
+2. Read the tracker file (`docs/agents/tracker.md`, or the shared path in `workflow.md`), for `view-task`, `pr-status`, `pr-comments` and `find-record`.
 
 ## 2. Find the tasks
 
@@ -31,7 +31,7 @@ The tasks are the union of:
 
 Leave out:
 
-- Closed pointers whose PR is merged or closed, and closed pointers with no PR link (abandoned tasks). Keep a closed one whose PR is still open (`pr-status`): show it as "PR open" and mention changes requested, if any.
+- Closed pointers whose PR is merged or closed, and closed pointers with no PR link (abandoned tasks). Keep a closed one whose PR is still open (`pr-status`): show it as "PR open" and, with `pr-comments`, how many comments are not yet listed as handled in the summary record (`find-record`) or resolved. Only count them: judging them is `flow-work`'s job.
 - Branches already merged into their base branch, unless a state note says the task is still open.
 
 ## 3. Check each task

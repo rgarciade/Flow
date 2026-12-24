@@ -15,4 +15,4 @@ task: <task link> · PR: <PR link> · branch: <task branch>
 - A pointer whose PR is merged or closed may be deleted.
 - It needs no confirmation: tell the user in one line that the task closed and the working folder was cleaned.
 - If the task is parked or abandoned, the closing rules of `references/park-task.md` apply instead.
-- A closed pointer has no progress fields and no `running:` line. If `pr-status` shows the PR open with changes requested, the task goes on in Phase 9 (`references/pr-review.md`); the pointer stays as it is until the merge.
+- A closed pointer has no progress fields and no `running:` line. While its PR is open, `/flow-work <ref>` goes on in Phase 9 (`references/pr-review.md`). Once the user agrees what to do with a comment, the pointer becomes a progress note (`phase: 9 PR review`) until that is done, and is closed again.

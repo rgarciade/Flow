@@ -12,6 +12,7 @@ In autonomous mode, chain the phases without stopping for routine confirmations:
   - a test that looks wrong (see "Changing an approved test"), or a check you cannot make pass;
   - a task that turns out bigger than it looked;
   - anything that leaves the machine or changes shared state: commits, pushes, status moves, issue edits, the PR, merging the target branch into the task branch (`references/base-drift.md`), and replies on the PR review (`references/pr-review.md`);
+  - comments on the PR: explain them and wait before changing any code or creating a task (`references/pr-review.md`, step 2);
   - parking or abandoning a task (`references/park-task.md`).
   - The task branch is the exception to the shared-state stop: the user already confirmed it in Phase 1, so creating it with `create-branch` needs no new stop, even when that also creates it on the remote.
 - **The baseline run still happens** (Phase 2), and its failing tests are in the report.

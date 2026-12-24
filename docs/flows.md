@@ -26,7 +26,7 @@
 | 6. Implement | implement subagent(s) | Code that passes the frozen tests, and the docs it listed, updated | Answer any question not settled by the plan; `test(<commit-ref>)` and `feat(<commit-ref>)` commits |
 | 7. Review | 2 review subagents, then fix | Standards and spec reports | Choose findings, `fix`/`refactor` commit |
 | 8. Report and PR | orchestrator | A before/after of the screens or API responses that changed ([flow-before-after](../skills/flow-before-after/SKILL.md)), report, ADRs (`docs` commit), a base branch drift check (`git merge origin/<target>` if the target moved, never a rebase), PR and summary record | Review the code, answer the closing questions together (criteria, ADRs, PR, move to in review), OK the merge of the target if it moved, merge the PR |
-| 9. PR review | fix subagent | The review comments as a numbered table, the fixes, the checks and a re-review of the fix diff, drafted replies | Choose which comments to address, run the `fix` commit, OK each reply before it is posted |
+| 9. PR review | the roles each comment needs | Every comment explained (what it says, whether it is right, what kind it is), then only the phases it needs again: plan, tests, code or a small fix; new tasks for what does not belong here; drafted replies ([how it works](usage.md#the-pr-got-review-comments)) | Run `/flow-work <ref>` when there are comments, from any agent; choose what to do with each one, run the commits, OK each reply before it is posted |
 
 **You are in the loop.** Every phase ends by showing you its result and waiting for you before the next one. Anything the issue and the plan don't settle comes to you as a question with a recommendation; subagents return such questions instead of guessing.
 
