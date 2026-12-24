@@ -19,7 +19,7 @@ A small set of [Agent Skills](https://agentskills.io/specification) for planning
 > `flow` is strictly a flow **from tasks**. Spec-driven development starts from a specification; `flow` starts from a task in your tracker (an issue). Nothing is built without one: every branch, test, commit and pull request belongs to an issue, and the issue stays the source of truth for what was asked and how it was built.
 
 <p align="center">
-  <img src="docs/diagrams/overview.svg" alt="The five flow skills and the files they read and write" width="900">
+  <img src="docs/diagrams/overview.svg" alt="How flow works: set up once, plan tasks, build one task, review and merge, then the next task" width="900">
 </p>
 
 ## The skills

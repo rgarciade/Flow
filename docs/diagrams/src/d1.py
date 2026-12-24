@@ -1,23 +1,42 @@
 from lib import *
-d=D(900,720,"overview","flow skills overview","Five skills: flow-setup configures a repo once, flow-backlog turns ideas into tasks in any tracker, flow-work takes one issue to a pull request, flow-before-after shows the change in that pull request, flow-status lists the tasks in progress; all of them read the docs written by setup.")
-d.header("FLOW · ISSUE-DRIVEN DEVELOPMENT","Five skills, one shared config")
-d.box(340,72,220,58,"Task tracker",["GitHub, Jira, Linear, files…"],stroke=LNK)
-d.box(720,72,140,58,"Pull request",["you review + merge"],stroke=LNK)
-d.box(40,190,220,84,"flow-setup",["once per repo","writes docs + config"])
-d.box(340,190,220,84,"flow-backlog",["big picture + leads","no code, you approve"])
-d.box(640,190,220,84,"flow-work",["one task to a PR, with you","plan + status on the task","code, tests, docs, ADRs"],stroke=ACC,fill=ACT,sw=1.6)
-d.box(40,350,820,90,"docs/agents/ in the target repo",["tracker.md   domain.md   workflow.md   before-after.mjs","+ an  ## Agent skills  block in CLAUDE.md / AGENTS.md"])
-d.box(40,498,390,72,"flow-status",["read-only: tasks in progress, what each one","waits on, and the command to continue it"])
-d.box(470,498,390,72,"flow-before-after",["run by flow-work before the PR: screenshots,","or the old and new JSON of an API"])
-d.path([(235,440),(235,498)],LNK,mk="l");d.label(245,474,"READS","start")
-d.path([(665,440),(665,498)],LNK,mk="l");d.label(675,474,"READS (WRITES ITS OWN FILE ONCE)","start")
-d.box(40,606,820,62,"Vendored skills",["domain docs setup (flow-setup)  |  to-tickets (flow-backlog, flow-work)  |  i-have-adhd (flow-work)"],dash=True,tsize=12)
-d.path([(450,190),(450,130)],LNK,mk="l");d.label(460,165,"CREATES","start")
-d.path([(560,101),(680,101),(680,190)],LNK,mk="l");d.label(620,92,"READS + UPDATES")
-d.path([(800,190),(800,130)],LNK,mk="l");d.label(810,165,"OPENS","start")
-d.path([(150,274),(150,350)]);d.label(160,316,"WRITES","start")
-d.path([(450,350),(450,274)],LNK,mk="l");d.label(460,316,"READS","start")
-d.path([(750,350),(750,274)],LNK,mk="l");d.label(760,316,"READS","start")
-d.path([(340,232),(260,232)],dash=True);d.label(300,223,"OFFERS")
-d.legend(692,[("solid","writes"),("blue","reads / produces"),("dash","flow-backlog and flow-work offer flow-setup when workflow.md is missing")])
+d=D(900,560,"overview","How flow works","Four steps from an idea to merged code: flow-setup asks once how you work, flow-backlog turns ideas into tasks, flow-work builds one task with you, and you review and merge the pull request; then the next task starts. What flow-setup learned about the project is reused by the other skills. flow-status and flow-before-after help along the way.")
+d.header("HOW FLOW WORKS","From an idea to merged code, one task at a time")
+W,H,GAP,Y=192,182,24,104
+def step(i,title,who,lines,you=None,main=False):
+    x=30+i*(W+GAP)
+    d.box(x,Y,W,H,"",stroke=ACC if main else INK,fill=ACT if main else "#fff",sw=1.6 if main else 1.2)
+    d.front.append(f'<circle cx="{x+24}" cy="{Y+26}" r="12" fill="{INK}"/>')
+    d.text(x+24,Y+30.5,str(i+1),12,700,"#fff")
+    d.text(x+44,Y+31,title,15,700,INK,"start")
+    d.text(x+14,Y+60,who,11,600,LNK if who.startswith("flow-") else MUT,"start",mono=True)
+    for k,l in enumerate(lines): d.text(x+14,Y+84+k*17,l,12,400,MUT,"start")
+    if you: d.chip(x+14,Y+H-32,W-28,you,h=19)
+    return x+W/2
+c1=step(0,"Set up","flow-setup",["Only once per project.","It asks how you work","and remembers it."],"YOU ANSWER")
+c2=step(1,"Plan","flow-backlog",["Tell it your ideas.","It writes them as clear","tasks. No code yet."],"YOU APPROVE THE TASKS")
+c3=step(2,"Build","flow-work",["Takes one task: plan,","tests, code and review.","Opens a pull request."],"YOU APPROVE THE PLAN",main=True)
+c4=step(3,"Merge","pull request",["Shows what changed,","before and after, so","it is quick to review."],"YOU REVIEW AND MERGE")
+for i in range(3):
+    x=30+i*(W+GAP)+W
+    d.path([(x,Y+H/2),(x+GAP,Y+H/2)])
+d.path([(c4,Y),(c4,80),(c3,80),(c3,Y)],dash=True);d.label((c3+c4)/2,83,"NEXT TASK")
+# what flow remembers
+MY=340
+d.box(30,MY,840,72,"")
+d.text(450,MY+28,"What flow remembers about your project",14,700)
+d.text(450,MY+51,"where your tasks live  ·  how you name branches  ·  how to run the tests  ·  which AI models to use",12,400,MUT)
+d.path([(c1,Y+H),(c1,MY)]);d.label(c1+10,317,"SAVES YOUR ANSWERS","start")
+for c in (c2,c3): d.path([(c,MY),(c,Y+H)],LNK,mk="l")
+d.label(c2+10,317,"SO IT NEVER ASKS TWICE","start")
+# helpers
+HY=440
+def helper(x,q,who,line):
+    d.box(x,HY,408,64,"",dash=True)
+    d.text(x+16,HY+26,q,13,700,INK,"start")
+    d.text(x+392,HY+26,who,11,600,LNK,"end",mono=True)
+    d.text(x+16,HY+47,line,12,400,MUT,"start")
+helper(30,"Where did I leave off?","flow-status","Lists your open tasks and how to continue each one.")
+helper(462,"What did this change?","flow-before-after","Puts screens or API responses side by side in step 4.")
+d.chip(30,527,40,"YOU",h=15);d.text(78,538,"your decision: flow stops and waits for you",11,400,MUT,"start")
+d.text(870,538,"blue: the skill that does it",11,400,LNK,"end")
 d.save()

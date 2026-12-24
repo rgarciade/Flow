@@ -4,9 +4,9 @@
 
 ## Overview
 
-<p align="center"><img src="diagrams/overview.svg" alt="The five skills and the files they read and write" width="900"></p>
+<p align="center"><img src="diagrams/overview.svg" alt="How flow works: set up once, plan tasks, build one task, review and merge, then the next task" width="900"></p>
 
-- `flow-setup` runs once per repo and writes `docs/agents/*.md`.
+- `flow-setup` runs once per repo and writes `docs/agents/*.md`: what flow remembers about your project.
 - `flow-backlog` turns ideas into tasks in your tracker and never writes code.
 - `flow-work` takes one issue to a pull request.
 - Both `flow-backlog` and `flow-work` read `docs/agents/*.md`, and offer to run `flow-setup` when `workflow.md` is missing.
