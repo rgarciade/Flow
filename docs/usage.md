@@ -35,7 +35,7 @@ What you will be asked to do, in order:
 4. **Nothing else for the plan.** Your OK also records the plan on the task and, when the criteria changed, updates the task description with the ones you just saw.
 5. **Check the test edge cases**, if any (see [Working modes](#working-modes)): one line each, with a link to the test. Reply `OK`, or ask for changes. Without edge cases it just tells you how many tests it wrote and goes on. In pair mode you approve every test here, then run the `test(#42)` commit.
 6. **Run, or authorise, the `test(#42)` and `feat(#42)` commits**, in that order, once the implementation passes and the docs it listed are updated. The `test` commit is the record of the approved tests.
-7. **Choose which review findings to fix**, by number. They come as one short table per axis, must-fix first, and include stale or redundant docs and code that contradicts an ADR. Then the `fix(#42)` or `refactor(#42)` commit.
+7. **Choose which review findings to fix**, by number. They come as one short table per axis, must-fix first, and include stale or redundant docs and code that contradicts an ADR. A real defect gets a failing test before its fix. Then the `test(#42)` commit, if there are new tests, and the `fix(#42)` or `refactor(#42)` one.
 8. **Read the final report** and review the code in the order it gives you (tests → entry point → logic → data).
 9. **Answer the closing questions, asked together** right after the report: ticking the met criteria, the ADRs (if the plan flagged architectural decisions) and opening the PR.
 10. **Run, or authorise, the commits that follow from your answers**: `docs(#42)` for the ADRs.
@@ -52,6 +52,26 @@ Discuss the task in the conversation, then:
 ```
 
 Without an issue number, it drafts the issue from the conversation, creates it once you approve, and continues as above.
+
+## A small change
+
+For a text, a colour, a size or an obvious one-line fix, planning takes longer than the change. Say it in one sentence:
+
+```
+/flow-quick change the login button to "Sign in"
+```
+
+It finds every place, makes the change on its own branch, runs the checks and asks you **once**: commit, push and open the pull request? With a task id (`/flow-quick #42`) the PR also closes the task.
+
+| | `flow-quick` | `flow-work` |
+|---|---|---|
+| For | one sentence, nothing to decide, a few lines | everything else |
+| Plan and approved tests | no | yes |
+| Review | reads its own diff | separate reviewers |
+| Stops | one | one per decision |
+| Task | optional | always |
+
+If the change turns out bigger than it looked, it stops and proposes `flow-work`.
 
 ## Working modes
 
@@ -141,7 +161,7 @@ When a task changes a screen or an API response, its pull request shows it befor
 
 See what it looks like, for a screen and for an API, in the [examples](../examples/before-after/README.md).
 
-It needs Node 20 or later and, for screenshots, Playwright in the project. An API needs a throwaway database for each side; without one, the comparison is skipped and the pull request says so.
+It needs Node 20 or later and, for screenshots, Playwright. If Playwright is missing, the agent tells you and offers to install it, in the project or only on your machine. Without it, API responses are still compared. An API needs a throwaway database for each side; without one, the comparison is skipped and the pull request says so.
 
 ## After you merge a PR
 

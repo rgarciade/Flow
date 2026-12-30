@@ -2,6 +2,7 @@
 // Runs the base branch and the current code side by side and compares screens and API responses.
 // See ../SKILL.md for the two input files.
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { createServer } from 'node:net'
@@ -18,6 +19,8 @@ const START_TIMEOUT_MS = 120_000
 const REQUEST_TIMEOUT_MS = 30_000
 const PARALLEL_SHOTS = 4
 const MAX_DIFF_LINES = 120
+const MAX_LINE_LENGTH = 300
+const OWN_TOOLS = '.flow/work/tools' // where ../SKILL.md installs Playwright when the project does not have it
 const BUNDLER_CACHES = ['.vite', '.vitest', '.cache']
 const SECRET_WORD = 'token|passw|pwd|secret|authorization|cookie|jwt|credential|api[-_]?key|private[-_]?key|session[-_]?id'
 const SECRET_KEY = new RegExp(SECRET_WORD, 'i')
@@ -32,14 +35,15 @@ const { values: args } = parseArgs({
     out: { type: 'string' },
     config: { type: 'string', default: 'docs/agents/before-after.mjs' },
     labels: { type: 'string', default: 'Before,After,No change' },
+    check: { type: 'boolean', default: false },
   },
 })
-if (!args.base || !args.cases || !args.out) {
-  fail('usage: before-after.mjs --base <ref> --cases <file> --out <dir> [--config <file>] [--labels <before,after,no change>]')
+if (!args.check && (!args.base || !args.cases || !args.out)) {
+  fail('usage: before-after.mjs --base <ref> --cases <file> --out <dir> [--config <file>] [--labels <before,after,no change>]\n       before-after.mjs --check   is Playwright ready for screenshots?')
 }
 
 const repo = git('rev-parse', '--show-toplevel').trim()
-const out = resolve(args.out)
+const out = args.out && resolve(args.out)
 const [BEFORE, AFTER, NO_CHANGE] = args.labels.split(',').map(label => label.trim())
 const cleanups = []
 
@@ -52,16 +56,32 @@ function git(...params) {
   return execFileSync('git', params, { encoding: 'utf8', maxBuffer: 1 << 30 })
 }
 
-function loadChromium(from) {
-  const require = createRequire(join(from, 'noop.js'))
-  for (const name of ['playwright', '@playwright/test', 'playwright-core']) {
-    try {
-      return require(name).chromium
-    } catch (error) {
-      if (error.code !== 'MODULE_NOT_FOUND') throw error
+/** The browser, from the project or from flow's own folder; undefined, with the reason, when there is none. */
+async function openBrowser(from) {
+  let problem = 'NO PLAYWRIGHT: screenshots need it.'
+  for (const dir of [from, repo, join(repo, OWN_TOOLS)]) {
+    const require = createRequire(join(dir, 'noop.js'))
+    for (const name of ['playwright', '@playwright/test', 'playwright-core']) {
+      let chromium
+      try {
+        ;({ chromium } = require(name))
+      } catch (error) {
+        if (error.code !== 'MODULE_NOT_FOUND') throw error
+        continue
+      }
+      try {
+        const browser = await chromium.launch()
+        cleanups.push(() => browser.close())
+        return browser
+      } catch (error) {
+        if (!/Executable doesn't exist|playwright install/.test(error.message)) throw error
+        problem = `NO BROWSER: Playwright is in ${relative(repo, dir) || 'the project'}, but its Chromium is not installed.`
+        break
+      }
     }
   }
-  fail('Playwright is not installed in this project: no screenshots.')
+  console.error(`${problem} See step 3 of the skill.`)
+  return undefined
 }
 
 /** Copies the base commit to a temp folder: no worktree, and the checkout is not touched. */
@@ -158,6 +178,12 @@ async function serve(side, dir, config) {
   throw new Error(`The "${side}" server did not start:\n${log}`)
 }
 
+async function serveBase(commit, config) {
+  const dir = copyBase(commit, config.prepare)
+  if (config.prepare) runCommand(config.prepare, join(dir, config.cwd ?? '.'))
+  return serve('before', dir, config)
+}
+
 const slug = name => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase()
 
 async function openPage(browser, baseURL, config, shot, extra = {}) {
@@ -252,7 +278,14 @@ async function send(baseURL, config, request, headers) {
       redirect: 'manual',
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     })
-    const text = await response.text()
+    const type = response.headers.get('content-type') ?? ''
+    const bytes = Buffer.from(await response.arrayBuffer())
+    if (bytes.includes(0) || /^(image|audio|video|font)\/(?!svg)|pdf|zip|octet-stream/.test(type)) {
+      const hash = createHash('sha256').update(bytes).digest('hex')
+      const body = `${type || 'binary'}, ${bytes.length} bytes, sha256 ${hash.slice(0, 12)}`
+      return { status: response.status, body, raw: hash }
+    }
+    const text = bytes.toString('utf8')
     const ignored = [...(config.ignore ?? []), ...(request.ignore ?? [])]
     let [body, raw] = [hideSecrets(text), text]
     try {
@@ -270,6 +303,7 @@ async function send(baseURL, config, request, headers) {
 
 /** In order: a request may depend on the previous one. */
 async function sendAll(side, baseURL, config, pairs) {
+  if (!baseURL) return
   const headers = await config.headers?.(baseURL)
   for (const pair of pairs) {
     if (side === 'before' && pair.request.only === 'after') continue
@@ -298,13 +332,14 @@ function diffBodies(before, after) {
 function fence(language, text, request, index) {
   const lines = text.split('\n')
   const hidden = lines.length - MAX_DIFF_LINES
-  if (hidden > 0) {
+  if (hidden > 0 || lines.some(line => line.length > MAX_LINE_LENGTH)) {
     const file = `${index + 1}-${slug(requestName(request)).slice(0, 80)}.${language}`
     writeFileSync(join(out, file), text + '\n')
     console.log(`CUT in the PR, read it whole in ${join(args.out, file)}`)
-    lines.splice(MAX_DIFF_LINES, hidden, `… +${hidden}`)
   }
-  return ['````' + language, ...lines, '````'].join('\n')
+  if (hidden > 0) lines.splice(MAX_DIFF_LINES, hidden, `… +${hidden}`)
+  const short = lines.map(line => (line.length > MAX_LINE_LENGTH ? `${line.slice(0, MAX_LINE_LENGTH)}… +${line.length - MAX_LINE_LENGTH}` : line))
+  return ['````' + language, ...short, '````'].join('\n')
 }
 
 function requestMarkdown({ request, before, after }, index) {
@@ -330,11 +365,9 @@ function shotsMarkdown(rows) {
   return lines.join('\n') + '\n'
 }
 
-async function takeShots(chromium, urls, config, rows, video) {
-  const browser = await chromium.launch()
-  cleanups.push(() => browser.close())
+async function takeShots(browser, urls, config, rows, video) {
   const jobs = rows.flatMap(row => [
-    ...(row.shot.only === 'after' ? [] : [async () => (row.before = await capture(browser, 'before', urls.before, config, row.shot))]),
+    ...(row.shot.only === 'after' || !urls.before ? [] : [async () => (row.before = await capture(browser, 'before', urls.before, config, row.shot))]),
     async () => (row.after = await capture(browser, 'after', urls.after, config, row.shot)),
   ])
   await Promise.all(
@@ -351,8 +384,15 @@ async function takeShots(chromium, urls, config, rows, video) {
   writeFileSync(join(out, 'attachments.txt'), files.filter(Boolean).map(file => `./${file}\n`).join(''))
 }
 
+const load = file => import(pathToFileURL(resolve(file)).href)
+
 async function main() {
-  const load = file => import(pathToFileURL(resolve(file)).href)
+  if (args.check) {
+    const cwd = existsSync(args.config) ? (await load(args.config)).default.cwd : undefined
+    if (await openBrowser(join(repo, cwd ?? '.'))) console.log('Playwright and its browser are ready.')
+    else process.exitCode = 1
+    return
+  }
   const config = (await load(args.config)).default
   const { shots = [], requests = [], video } = await load(args.cases)
   if (new Set(shots.map(shot => slug(shot.name))).size < shots.length) throw new Error('Two shots have the same name.')
@@ -360,31 +400,37 @@ async function main() {
     // Both versions read the .env files of the checkout, which may point at real data
     throw new Error(`Set "env" in ${args.config}: it must override every URL and key of .env that reaches real data (env: () => ({}) if none does).`)
   }
-  const chromium = (shots.length || video) && loadChromium(join(repo, config.cwd ?? '.'))
+  const mergeBase = git('merge-base', args.base, 'HEAD').trim() // a wrong base stops here
+  const browser = (shots.length || video) && (await openBrowser(join(repo, config.cwd ?? '.')))
+  const noShots = !browser && (shots.length || video)
+  if (noShots) {
+    process.exitCode = 1
+    if (!requests.length) return
+  }
 
-  const mergeBase = git('merge-base', args.base, 'HEAD').trim()
   mkdirSync(out, { recursive: true })
-  const baseDir = copyBase(mergeBase, config.prepare)
-  if (config.prepare) runCommand(config.prepare, join(baseDir, config.cwd ?? '.'))
-
+  const comparesBefore = [...(browser ? shots : []), ...requests].some(item => item.only !== 'after')
   // Settled, not all: a server still starting when the other fails must be known to be stopped
-  const servers = await Promise.allSettled([serve('before', baseDir, config), serve('after', repo, config)])
-  const failed = servers.find(server => server.status === 'rejected')
-  if (failed) throw failed.reason
+  const servers = await Promise.allSettled([comparesBefore ? serveBase(mergeBase, config) : undefined, serve('after', repo, config)])
   const [before, after] = servers.map(server => server.value)
-  const rows = shots.map(shot => ({ shot }))
+  if (servers[1].status === 'rejected') throw servers[1].reason
+  if (servers[0].status === 'rejected') {
+    console.error(`FAILED before, everything on that side is a dash: ${servers[0].reason.message}`)
+    process.exitCode = 1
+  }
+  const rows = (browser ? shots : []).map(shot => ({ shot }))
   const pairs = requests.map(request => ({ request }))
   await Promise.all([sendAll('before', before, config, pairs), sendAll('after', after, config, pairs)])
   const sections = pairs.map(requestMarkdown)
   const write = () => writeFileSync(join(out, 'before-after.md'), sections.join('\n'))
   write()
-  if (chromium) await takeShots(chromium, { before, after }, config, rows, video)
+  if (browser) await takeShots(browser, { before, after }, config, rows, video)
   if (rows.length) sections.push(shotsMarkdown(rows))
   write()
 
   const results = [...rows, ...pairs]
   for (const row of results) for (const side of ['before', 'after']) if (row[side]?.error) console.error(`FAILED ${side}: ${row[side].error}`)
-  console.log(`${rows.length} shots, ${pairs.length} requests${video ? ', 1 video' : ''} in ${args.out}`)
+  console.log(`${rows.length} shots, ${pairs.length} requests${browser && video ? ', 1 video' : ''} in ${args.out}`)
   if (results.some(row => row.after.error)) process.exitCode = 1
 }
 

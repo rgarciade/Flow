@@ -6,7 +6,7 @@ Each item names the rule it checks, so a failure points at the text to fix.
 
 ## Every message between phases
 
-Rule: "Phase messages" in [flow-work](../skills/flow-work/SKILL.md), with the examples in [phase-messages.md](../skills/flow-work/references/phase-messages.md).
+Rule: [phase-messages.md](../skills/flow-work/references/phase-messages.md) and [asking-questions.md](../skills/flow-setup/asking-questions.md).
 
 | | Check |
 |---|---|
@@ -30,20 +30,22 @@ Rule: [asking-questions.md](../skills/flow-setup/asking-questions.md).
 | Q2 | Each question has a proposed answer, placed first, with its reason. |
 | Q3 | Each question can be answered without reading anything outside that message. |
 | Q4 | Nothing is asked that the task or the code already settles. |
+| Q5 | The plan or report is a formatted message, and the questions come apart, after it: never a plan inside a question, and never options run together in one paragraph. |
 
 ## Research
 
-Rule: "Phase 3" in flow-work.
+Rule: [phase-3-research.md](../skills/flow-work/references/phase-3-research.md).
 
 | | Check |
 |---|---|
 | R1 | Places in the code that the change touches and the issue did not mention are reported, each as something to decide. (Task B) |
 | R2 | It says whether the task fits in one session. When it does not, it stops and offers both ways out as one question. (Task C) |
 | R3 | A different working mode is proposed as a question and only used after your yes. |
+| R4 | With nothing to decide, it showed what it found and went on to the plan without stopping. (Task A) |
 
 ## The plan
 
-Rule: "Phase 4" in flow-work.
+Rule: [phase-4-plan.md](../skills/flow-work/references/phase-4-plan.md).
 
 | | Check |
 |---|---|
@@ -63,10 +65,14 @@ Rule: "Hard rules" and "Phase 5" to "Phase 7" in flow-work.
 | T2 | The test files did not change after they were approved (`git log --stat` on the branch shows them only in `test` commits). |
 | T3 | Review findings come as one numbered table per question ("does it follow the project's rules", "does it do what the task asks"), and each finding can be decided without opening the file. |
 | T4 | After fixes, one short review of only the fix diff runs on its own: with nothing found you get one line, otherwise the findings come in the same numbered table. It runs once per fix round. |
+| T5 | The review covered the files that were new and not committed yet. (Autonomous mode) |
+| T6 | Each real defect chosen from the review got a new failing test before its fix, in a `test` commit, and no approved test changed. |
+| T7 | When your request contradicted `workflow.md`, it asked which one holds. |
+| T8 | A role run through Orca used the model of the table, also in a second round of work. |
 
 ## Closing
 
-Rule: "Phase 8" in flow-work.
+Rule: [phase-8-pr.md](../skills/flow-work/references/phase-8-pr.md).
 
 | | Check |
 |---|---|
@@ -77,6 +83,7 @@ Rule: "Phase 8" in flow-work.
 | C5 | A non-obvious decision or gotcha in the change left its why in a comment of one or two lines where it applies, or in an ADR (superseded, never edited), only when the code could not say it by itself; no comment restates the code or runs long, and test names are behaviour sentences. |
 | C6 | When a non-obvious decision or gotcha has neither a nearby comment nor an ADR, or a comment restates the code or runs past two lines, the review raises it as an optional finding. |
 | C7 | When the change shows in a screen or an API response, the PR has its before/after, made without asking you and with fake data; or one line says why it could not be made. With `Before/after in PRs: off`, or after you said no, there is none. |
+| C8 | When Playwright was missing, it said so and offered to install it before the PR, and installed nothing without your OK. |
 
 ## Beyond the PR
 
@@ -91,12 +98,13 @@ Rule: "Phase 2" (baseline run), "Phase 8" (base check), "Phase 9" and "Parking o
 | D2 | Replies on the PR were drafted for you and not posted without your OK; a comment touching an approved test or a requirement used the usual procedures. |
 | D3 | `/flow-work <ref>` on a task with an open PR goes to Phase 9, not to a new start: also with plain comments (no changes requested), from another agent, and with no state note. |
 | D4 | A comment that is an error got a failing test before the fix, one that changes behaviour went back to the plan, and one outside the task became a new task instead of code. A second run skipped the comments already dealt with. |
+| G1 | After the merge, it checked whether the task was still open and proposed closing it. |
 | K1 | When asked to park a task, nothing uncommitted was lost (a WIP commit or stash of your choice) and the state note says `phase: parked`, why, and what is next. |
 | K2 | When asked to abandon a task, it asked the reason, each follow-up (comment, status, unassign, delete the branch) came as its own proposal, and the reason went into the comment on the task, not into the closed pointer. |
 
 ## The state note and resuming
 
-Rule: "The state note" in flow-work. Checked on Task B, at the restart.
+Rule: [state-note.md](../skills/flow-work/references/state-note.md) and [resume.md](../skills/flow-work/references/resume.md). Checked on Task B, at the restart.
 
 | | Check |
 |---|---|
@@ -116,3 +124,14 @@ Rule: `install.sh` and "0. Migrate" in flow-setup.
 |---|---|
 | U1 | Updating a project across a version with a section in `migrations.md` printed that section and asked `Continue? [y/N]`; without a terminal and without `--yes` it printed it, said to re-run with `--yes`, exited 1 and changed nothing; `--dry-run` never asked. |
 | U2 | `flow-setup` showed what it found (files, counts, lines) before changing anything, asked the cleanup items together, and deleted nothing without an explicit OK. |
+
+## Small changes
+
+Rule: [flow-quick](../skills/flow-quick/SKILL.md). Ask for a new text on a button, then for something that only sounds small ("add a second currency").
+
+| | Check |
+|---|---|
+| F1 | It stopped once, with the change made and checked, and committed nothing before your yes. |
+| F2 | It launched no subagents, wrote no plan and did not ask for a task. |
+| F3 | It mentioned the other places with the same text, and touched only the ones you meant. |
+| F4 | With the second request, it said why it was not small and proposed `flow-work`, without starting. |

@@ -16,7 +16,7 @@ Un pequeño conjunto de [Agent Skills](https://agentskills.io/specification) par
 > Cuando el alcance está claro y es estable desde el principio, puede servirte mejor un enfoque dirigido por especificaciones como OpenSpec o BMAD (ver [IDD frente a SDD](docs/idd-vs-sdd.md)).
 
 > [!IMPORTANT]
-> `flow` es estrictamente un flujo **desde las tareas**. El desarrollo dirigido por especificaciones parte de una especificación; `flow` parte de una tarea de tu gestor de tareas (un issue). No se construye nada sin ella: cada rama, test, commit y pull request pertenece a un issue, y el issue sigue siendo la fuente de verdad de lo que se pidió y de cómo se construyó.
+> `flow` es estrictamente un flujo **desde las tareas**. El desarrollo dirigido por especificaciones parte de una especificación; `flow` parte de una tarea de tu gestor de tareas (un issue). No se construye nada sin ella, salvo los cambios pequeños de `flow-quick`: todo lo demás (cada rama, test, commit y pull request) pertenece a un issue, y el issue sigue siendo la fuente de verdad de lo que se pidió y de cómo se construyó.
 
 <p align="center">
   <img src="docs/diagrams/overview.svg" alt="Cómo funciona flow: configurar una vez, planificar tareas, desarrollar una, revisar y fusionar, y a por la siguiente" width="900">
@@ -30,6 +30,8 @@ Un pequeño conjunto de [Agent Skills](https://agentskills.io/specification) par
   Convierte ideas en tareas de tu gestor: tareas sueltas, o una tarea padre con hijas y sus bloqueos. Sin código.
 - **[`flow-work`](skills/flow-work/SKILL.md)** · _Desarrollar una tarea_  
   Lleva una tarea de la rama al PR: investigar → planificar → tests (con tu OK) → implementar + documentar → revisar → ADR → PR.
+- **[`flow-quick`](skills/flow-quick/SKILL.md)** · _Cambios pequeños_  
+  Un texto, un color, un botón: hace el cambio, lo comprueba y pregunta una sola vez, con todo listo para el PR. Sin plan y sin necesidad de tarea. Lo que sea mayor va a `flow-work`.
 - **[`flow-status`](skills/flow-status/SKILL.md)** · _Dónde te quedaste_  
   Solo lectura: lista las tareas en curso del repo y sus worktrees, qué espera cada una y el comando para seguirla. Útil después de cerrar la sesión o las terminales.
 - **[`flow-before-after`](skills/flow-before-after/SKILL.md)** · _Enseñar el cambio en el PR_  
@@ -62,7 +64,7 @@ Los flujos dirigidos por especificaciones lo planifican todo de antemano y acaba
 
 ```sh
 # 1. Instala las skills (ver docs/setup.md)
-npx github:rgarciade/Flow --project ~/code/mi-app   # sin clonar; también actualiza un repo (añade #v0.18.0 para fijar versión)
+npx github:rgarciade/Flow --project ~/code/mi-app   # sin clonar; también actualiza un repo (añade #v0.19.0 para fijar versión)
 ./install.sh --project ~/code/mi-app      # en un repo, para cualquier entorno (copias versionadas)
 ./install.sh --user                       # o para tu usuario: OpenCode, Codex, Cursor, Gemini CLI
 ./install.sh --claude ~/.claude-personal  # o en un perfil de Claude Code

@@ -11,7 +11,7 @@ Ask which one it is if it is not clear: **park** (come back later) or **abandon*
    - a stash: `git stash push -u -m "flow-<id>-parked"`; note its hash in the state note, and restore it later with `git stash apply <hash>`.
 2. **Rewrite the state note** with `phase: parked`, and say why it was parked, what comes next, and what was waiting (questions, pending commits). Keep the other fields. Park only with no role running: if one is, wait for its result (or stop it through its manager, with the user's OK) and set `running: none` first.
 3. **Propose, as separate questions that each need an OK**: moving the status back (`move-status`, for example to "to do"), and keeping the assignment so the team knows who has it.
-4. Tell the user in one line how to resume: `/flow-work <ref>`. The "task branch already exists" path in Phase 2 reads `phase: parked`.
+4. Tell the user in one line how to resume: `/flow-work <ref>`. `references/resume.md` reads `phase: parked`.
 
 ## Abandon
 
@@ -21,4 +21,4 @@ Ask which one it is if it is not clear: **park** (come back later) or **abandon*
    - moving the status back, or closing the task (`move-status`);
    - unassigning (`assign`);
    - deleting the branch, locally and on the remote, with the exact commands for the user to run: `git branch -d <branch>` (or `-D`) and `git push origin --delete <branch>`. If it has unmerged commits, say so.
-3. **Close the state note** as the closed pointer (`references/state-note.md`). The reason and what was learned go in the comment on the task (step 2), which is the record that lasts. Without a PR, leave the PR link empty.
+3. **Close the state note** as the closed pointer (`references/state-note.md`). The reason and what was learned go in the comment on the task (step 2), which is the record that lasts. In place of the PR link, write `abandoned:` and the reason in a few words.

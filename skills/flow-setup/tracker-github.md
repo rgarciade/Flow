@@ -41,7 +41,7 @@ Operations marked **asks** always need the user's OK first.
 | `move-status` | see "Status" below | **asks** |
 | `delete` (optional) | `gh api --method DELETE repos/{owner}/{repo}/issues/comments/<comment-id>` for a record; issues are closed, not deleted (`gh issue close <id>`) | **asks** |
 | `create-branch` | `gh issue develop <id> --name <branch> --base <base> --checkout` | links the branch in the issue's "Development" panel; `<base>` must already exist on the remote, so push a new group branch first |
-| `closing-reference` | `Closes #<id>` in the PR body | GitHub closes the issue when the PR merges into the default branch; for other targets, `move-status` to done after the merge |
+| `closing-reference` | `Closes #<id>` in the PR body | GitHub closes the issue when the PR merges into the default branch; for any other target (a group branch, or a base branch such as `dev`) the task stays open: `move-status` to done after the merge or, if status is not used, `gh issue close <id>` (**asks**) |
 | `open-pr` | `gh pr create --base <target> --title "<title>" --body-file <file>` | |
 | `pr-status` | `gh pr list --head <branch> --state all --json number,state,baseRefName,mergedAt,reviewDecision` | is the task's PR open, merged, and into which branch; `reviewDecision` is `CHANGES_REQUESTED` when changes are asked |
 | `pr-comments` | `gh pr view <pr> --comments` for the conversation, and `gh api --paginate repos/{owner}/{repo}/pulls/<pr>/comments` for the inline comments. Which threads are resolved: `gh api graphql -f query='query{repository(owner:"<owner>",name:"<repo>"){pullRequest(number:<pr>){reviewThreads(first:100){nodes{isResolved comments(first:1){nodes{url}}}}}}}'` | read-only |

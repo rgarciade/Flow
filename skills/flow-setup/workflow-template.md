@@ -13,6 +13,7 @@ Settings read by the `flow-backlog` and `flow-work` skills. Edit this file direc
 - **Task branch**: `task/<id>-<slug>`.
   - A child task branches from its group branch, and its PR targets the group branch.
   - A standalone task (no parent) branches from the base branch, and its PR targets the base branch.
+- **Quick change** (`flow-quick`, with no task): `quick/<slug>`, from the base branch.
 - `<id>` is written as the tracker's "id in branch names".
 - A child task starts only after the PRs of the tasks that block it are merged into the group branch. The user reviews and merges every PR.
 

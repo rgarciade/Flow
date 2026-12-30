@@ -54,7 +54,7 @@ This is the heart of the setup: `flow-backlog` and `flow-work` never call a trac
 
 ## 3. Domain docs
 
-Read `../setup-matt-pocock-skills/SKILL.md` and apply only its **Section C** (domain docs), using its `domain.md` seed template. Its Section A (issue tracker) is replaced by step 2 above, and Section B (triage labels) is skipped. Default: single-context. Do not create `GLOSSARY.md` or ADRs.
+Write `docs/agents/domain.md` from [domain-template.md](domain-template.md). Use **single-context** without asking: it fits almost every repo. Offer **multi-context** only when exploration found a real monorepo (`pnpm-workspace.yaml`, `workspaces` in `package.json`, several `packages/*` with their own `src/`). If the repo already keeps its glossary or ADRs somewhere else, write that path. Keep an existing `domain.md` as it is. Do not create `GLOSSARY.md` or ADRs.
 
 ## 4. Our questions
 
@@ -103,10 +103,10 @@ When the user ran `flow-setup` only to change the harnesses or models, their ans
 Show the user a draft of every file you will write or edit, including the `## Agent skills` block. Let them edit it. Then write. (When the user ran `flow-setup` only to change the harnesses or models, skip this confirmation: see "Harnesses and models".)
 
 - `docs/agents/tracker.md` (or the shared path the user chose)
-- `docs/agents/domain.md` (from Matt's template)
+- `docs/agents/domain.md` (from [domain-template.md](domain-template.md))
 - `docs/agents/workflow.md` (from [workflow-template.md](workflow-template.md))
 - `<docs folder>/README.md` (from [docs-readme-template.md](docs-readme-template.md)), only if the docs folder already exists and the user agreed
-- The `## Agent skills` block, following the file-selection rules in Matt's setup (edit the existing `CLAUDE.md` or `AGENTS.md`; never create the other one; update an existing block in place). When neither exists, recommend `AGENTS.md`: OpenCode, Codex and Cursor read it, and Claude Code loads it when the project has no `CLAUDE.md`. The block:
+- The `## Agent skills` block, in the instructions file the repo already has (edit the existing `CLAUDE.md` or `AGENTS.md`; never create the other one; update an existing block in place). When neither exists, recommend `AGENTS.md`: OpenCode, Codex and Cursor read it, and Claude Code loads it when the project has no `CLAUDE.md`. The block:
 
 ```markdown
 ## Agent skills
