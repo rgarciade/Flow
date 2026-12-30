@@ -1,6 +1,6 @@
 # Orchestrating agents
 
-How `flow-work` hands a role (research, plan, tests, implement, fix, review) to another agent and gets the result back, in a plain terminal and with Orca. The rules the agent follows are in [flow-work](../skills/flow-work/SKILL.md) ("Subagents") and [references/other-harnesses.md](../skills/flow-work/references/other-harnesses.md); this page explains them.
+How `flow-work` hands a role (research, plan, tests, implement, fix, review) to another agent and gets the result back, in a plain terminal and with Orca. The rules the agent follows are in [references/roles.md](../skills/flow-work/references/roles.md) and [references/other-harnesses.md](../skills/flow-work/references/other-harnesses.md); this page explains them.
 
 ## The idea
 
@@ -76,6 +76,7 @@ sequenceDiagram
 
 - The orchestrator **ends its turn and waits to be woken**. It never polls Orca or runs a watch script: Orca's guide forbids it, because a polling script would take the messages meant to wake it.
 - A worker that **stops without `worker_done`** arrives as an escalation: the orchestrator tells you and proposes retrying on the same harness, the next harness in the list, or a subagent.
+- Another round of work starts a new worker with its model, instead of reopening the finished one, and the orchestrator checks which model each worker really runs.
 - If `worker-start` fails, it is not rerun blindly: the orchestrator follows Orca's recovery guide, then falls back.
 
 ### Terminal launch (fallback)

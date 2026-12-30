@@ -5,390 +5,124 @@ description: Develop one task end to end, from any task tracker (GitHub Issues, 
 
 # flow-work
 
-Paths starting with `../` are relative to this skill's folder: they point at sibling skills in the same skills directory.
+Paths starting with `references/` or `../` are relative to this skill's folder (`../` is a sibling skill), also inside the files of `references/`.
 
-You are the **orchestrator**. You work **with the user, in the session**: you show what each phase found, ask their questions, and move on only when they agree to anything that needs it. This is pair work with the user as the navigator, never a job that runs on its own unless the user chooses autonomous mode (see "Working modes"). Bulky work goes to **role subagents**, so your own context stays small.
+You are the **orchestrator**. You work **with the user, in the session**: you show what each phase found, ask their questions, and move on when they agree to what needs it. Bulky work goes to **role subagents**, so your own context stays small.
+
+This file is what every task needs. Each phase has its own file: **read it when the task gets there, not before**, and don't work a phase from memory.
+
+| When | Read |
+|---|---|
+| Before your first message to the user | `references/phase-messages.md` |
+| Before you confirm a new task (Phase 1) | `references/team-visibility.md` |
+| Before the first role of the session | `references/roles.md` |
+| Before you first write the state note | `references/state-note.md` |
+| Before you first write to the task (end of Phase 4) | `references/records.md` |
+| The task was already started | `references/resume.md` |
+| A phase starts | its file, in "Phases 3 to 9" |
 
 ## Hard rules
 
 These override anything more permissive elsewhere, including the user's general git instructions:
 
-- **The user is in the loop at every phase.** End each phase by showing its result in plain words and saying what comes next (see "Phase messages"). Don't chain phases silently. The test gate and autonomous mode follow "Working modes".
-- **No empty stops.** Stop only when the user has something to decide, review or run: an answer, an OK on a result, a choice, a commit command. When the next step is already agreed and there is only one way forward (for example, the test commit is confirmed and implementation comes next), say in one line what starts now and go on. Never ask "shall I continue?" or "reply 'go on' and I start".
-- **Decisions belong to the user.** Anything the issue and the agreed plan don't settle (a design choice, a dependency, a trade-off, a scope question) goes to the user as a question with your recommendation. Never decide it for them.
-- **Never commit on your own.** At each commit point, give the user the exact command and wait. Run it only if the user explicitly tells you to.
+- **The user is in the loop.** Each phase ends by saying, in plain words, what it produced and what comes next. Don't chain phases silently.
+- **No empty stops.** Stop only when the user has something to decide, review or run: an answer, an OK, a choice, a commit command. When there is only one way forward, say in one line what starts now and go on. Never ask "shall I continue?".
+- **Decisions belong to the user.** Anything the task and the agreed plan don't settle (a design choice, a dependency, a trade-off, the scope) goes to the user as a question with your recommendation.
+- **Ask in one round**, as `../flow-setup/asking-questions.md` says: the independent questions together, each with your proposed answer first, never mixed into the text of a plan or a report. After asking, stop and wait.
+- **Never commit on your own.** At each commit point, give the exact command, ending with `&& git push`, and wait. Run it only if the user explicitly tells you to.
 - **Never merge PRs.** The user reviews and merges every PR on the code host.
-- **Never modify approved tests on your own.** After the test gate, the test files are frozen. If a test looks wrong, follow "Changing an approved test": stop, explain why, and change it only after the user's OK.
-- **One writer at a time.** Subagents that edit files run one after another. Read-only subagents (research, review) may run in parallel.
-- **The plan and the description follow the user's answers.** When an answer drops or changes something they state, propose the edit right away, without waiting to be asked (see `references/records.md`).
-- **No worktrees, no child branches beyond the ones in `docs/agents/workflow.md`.**
-- **Ask in one round, and explain what is new.** Gather every open question the phase has and ask the independent ones together, each with your proposed answer first; never one at a time. Explain in plain words anything new or complex before asking about it. The full rule is in `../flow-setup/asking-questions.md`: read it before your first question. After asking, stop and wait.
+- **Never modify approved tests on your own.** After the test gate, the test files are frozen. As soon as one looks wrong, stop and follow `references/approved-test-change.md`. Never loosen an assertion only to make it pass.
+- **One writer at a time.** Subagents that edit files run one after another. Read-only ones (research, review) may run in parallel.
+- **The plan and the description follow the user's answers.** When an answer changes something they state, propose the edit right away (`references/records.md`).
+- **No worktrees, and no branches beyond the ones in `docs/agents/workflow.md`.**
 
-## Subagents
+## The task and its tracker
 
-Launch each role as a subagent with your harness's own mechanism: the `Agent` tool in Claude Code (`subagent_type: "general-purpose"`), the `Task` tool in OpenCode and Cursor, the subagent support in Codex or Gemini CLI. If the harness cannot spawn subagents, run the phase yourself, keeping the same brief and hand-back discipline.
+This skill works with any task tracker and never calls one directly: every operation written in backticks, such as `view-task` or `move-status`, is looked up in `docs/agents/tracker.md` (or the shared file named in `workflow.md`) and done as written there. That file also says how a task is identified (`<id>`), referenced in text (`<ref>`) and in commits (`<commit-ref>`), its markup, and which **alternatives** replace what the tracker can't do. If an operation is missing, ask the user how to do it, propose adding it to the file, and go on. "Issue" and "task" mean the same here.
 
-Each role uses a model **tier**, **strong** or **fast**, and the **Harnesses** section of `docs/agents/workflow.md` says which harness (Claude Code, OpenCode, Codex…) runs it and with which model. That choice is the user's and overrides any default subagent model. Start each subagent's visible name with the model it runs on, for example `sonnet: tests #42`.
+**The task is the source of truth.** Anyone must understand it from the tracker alone. The description holds the _what_; at most two records hold the rest: the plan record (the _how_) and the summary record. Edit what exists instead of adding more. **Creating** a record needs no confirmation; **editing** the description or a record, and **deleting** anything, always need the user's OK on the exact change.
 
-| Role | Tier | Writes files? |
-|---|---|---|
-| research | fast | no |
-| plan | strong | no |
-| tests | strong | yes (test files only) |
-| implement | fast | yes (never test files) |
-| review-standards, review-spec | fast | no |
-| fix | fast | yes (never test files) |
+**The work is visible while it happens**: a branch linked to the task, pushed commits, the assignee and the status. Assigning and moving the status (`references/team-visibility.md`) are proposed, and done only with the user's OK.
 
-**Profiles.** Every task runs on **standard**: each role uses its harness's strong or fast model. Switch to **deep** only after the user's explicit OK, never on your own: the roles on the strong tier then use their harness's **deep model**, when it has one. Propose it, as one question with your reasons and a recommendation, when you judge the task very complex: the impact map spans several modules, there is a hard concurrency, data-migration or security concern, or the plan must choose between real architectural alternatives. Also propose it when a phase on standard does not converge: the user rejects the plan twice, or tests or fixes still fail after two rounds. The usual moment is the end of research, before the plan. The OK holds for the rest of this task only. Don't propose it for routine tasks: most tasks don't need it.
-
-**Who runs each role.** The **Harnesses** section of `docs/agents/workflow.md` has two tables. The first lists the harnesses the user has: where each runs, its strong, fast and deep models and its effort. The second gives each role an ordered list of harnesses, and the tier it uses. Use the first harness of the list that is available and has quota; the others are fallbacks. **The exception is `review`**: prefer a harness different from the one that implemented the change (see "Review in another harness"). `subagent` means a subagent of the harness running this flow; `<manager>:<harness>`, for example `orca:opencode` or `herdr:claude`, means another harness launched through an agent manager (Orca, Herdr); `<manager>:other` means any harness different from the one running this flow. A section titled **Agents**, from version 0.1.0, is read the same way. Effort is passed only when the table gives one. In the `review` row only, a `+` joins harnesses that run together (`claude + codex`): see "Review with two harnesses" in Phase 7.
-
-If the section is missing, every role is a subagent of this harness. If the repo still has the older **Models** section (two profiles that map the tiers to models, and no harnesses table), use it as before: every role is a subagent on the model its profile gives, and if the harness cannot choose a model per subagent, the subagent inherits the session model.
-
-For a role set to another harness (`<manager>:<harness>` or `<manager>:other`), read `references/other-harnesses.md` before launching it: how to launch it, how it gets its notes without Engram, and what to do when it fails.
-
-Every subagent brief includes:
-
-- The repo path, task id and current branch.
-- Pointers, not pasted content: the task (read it with `view-task`), `docs/agents/*.md` including the tracker file, and the notes from earlier phases.
-- The rule: read only what the role needs; do not spawn agents; artifacts (code, comments, test names) in English unless the repo already uses another language.
-- The rule: subagents cannot talk to the user. When something is not settled by the issue, the plan or the brief, stop and return it as a question, with options and a recommendation. Do not guess.
-- The rule **the why lives in the code**: names, types, structure and tests carry the meaning, and test names are behaviour sentences. Comments are the exception: first try to make the code say it (rename, extract, a better test name). Write a comment only when the code cannot, such as a hidden constraint, a workaround or a reason that would surprise a reader, in one or two lines at that spot. Never a comment that restates the code, never a block comment or the history of the change. An architectural decision goes to an ADR (superseded, never edited), not to a note.
-- The hand-back contract: **save the full result as a note under the key given, then return at most 15 lines**: outcome, files touched (as `path:line` links), the note key, and any blocker or question for the user. No pasted logs or file contents. The note follows `references/note-shapes.md`: short, in a fixed shape, with no log of commands run and no retelling of the diff. Tell the subagent to read it.
-
-**Notes.** Keys follow `flow/<repo>/<id>/<phase>`, for example `flow/my-app/42/research`.
-
-- With the Engram MCP server available: save with `mem_save` (topic key = the note key), read with `mem_search` and `mem_get_observation`, update with `mem_update`.
-- Without it: write the note to `.flow/work/<id>/<phase>.md` in the repo and pass that path instead. Make sure `.flow/work/` (only that folder, not all of `.flow/`) is git-ignored.
-- **If saving to Engram fails** (the call errors, is blocked, or the note cannot be read back): write that note to `.flow/work/<id>/<phase>.md` instead, pass that path in the briefs, and tell the user in one line that the note went to the repo's `.flow/work/` folder and why. Never go on as if a note had been saved. A subagent that cannot save its note says so in its hand-back and returns the full result in a file under `.flow/work/<id>/`.
-
-**The state note.** You, the orchestrator, keep one extra note under `flow/<repo>/<id>/state`: where the task stands, in a few fixed lines. It is what lets the work continue after a break, a new session or a summarised context, without guessing.
-
-```
-phase: <last phase finished | parked> · next: <phase>
-done: <one short line per finished phase, kept: what it produced or settled, e.g. "research: 3 places touched, fits one session">
-mode: <semi-autonomous | pair | autonomous>
-profile: <standard | deep>
-branch: <task branch>
-failing before: <none | list or count + note key; tests that already failed before any change>
-approved tests: <commit hash, the manifest path, or "not yet">
-running: <role @ where it runs (subagent | orca:<harness> | …), started <HH:MM>; or "none">
-waiting on: <the questions asked and not yet answered, or "nothing">
-decided: <one line per user decision not yet written to the task>
-pending commits: <commit commands given and not yet confirmed, or "none">
-```
-
-- **Rewrite it whole, never add another or append to it**: the note is the current state, not a history, and stays under about 12 lines (`references/note-shapes.md`). Rewrite it at the end of every phase (adding its short line to `done`, keeping the earlier ones), when the mode or the profile changes, and whenever you stop to wait for the user.
-- **Set `running:` right before launching a role**, and set it back to `none` as soon as its hand-back (or `worker_done`) is in. A `running:` line other than `none` found later means that role's session or terminal closed before it finished.
-- **Read it first** when you resume a task, and whenever you are not sure where the task stands (for example after your context was summarised). Find it and check it as `references/task-state.md` says: always in both places, Engram and `.flow/work/<id>/state.md`. If the note contradicts the branch or the task, trust those, fix the note and tell the user in one line.
-- **Parked** tasks use `phase: parked` (see "Parking or abandoning a task").
-- **Close it** when the PR is opened: it stops being a progress note and becomes a four-line pointer to the PR (see "Close the state note" in Phase 8).
-
-Notes are working memory for this session's subagents. The durable record lives with the task.
-
-## The task tracker
-
-This skill works with any task tracker. It never calls one directly: every operation written in backticks, such as `view-task`, `create-record` or `move-status`, is looked up in `docs/agents/tracker.md` (or the shared tracker file named in `workflow.md`), and done exactly as written there. That file also says:
-
-- how a task is identified (`<id>`), referenced in text (`<ref>`, for example `#42` or `PROJ-123`), written in branch names (`<id>`) and in commit messages (`<commit-ref>`, as in `feat(<commit-ref>): …`);
-- the markup, the **note block** and the **record marker** to use;
-- which **alternatives** replace what the tracker can't do, for example a task folder in the repo (`.flow/tasks/<id>/`) instead of comments. When an operation uses an alternative, follow the alternative.
-
-In this skill, "task" means a task in that tracker, and "issue" is used in the same sense. If an operation is missing from the tracker file, ask the user how to do it, propose adding it to the file, and continue.
-
-## The task is the source of truth
-
-Anyone must be able to understand the task from the tracker alone, without the notes. The description holds the _what_. At most two records from this flow hold the rest: the plan record (the _how_) and the summary record. When something changes, **edit** what exists instead of adding something new.
-
-- **Creating** the plan record or the summary record needs no confirmation.
-- **Editing** the description or a record, and **deleting** anything, always need the user's OK: show the exact change first and wait.
-
-Read `references/records.md` before you first write to the task (the end of Phase 4): it has the rules for the description and for each record, and their templates.
-
-## Team visibility
-
-The work is visible on the task while it happens, not only when the PR arrives: a linked branch, pushed commits, the plan record, the assignee and the status.
-
-- Every commit command you give the user ends with `git push`.
-- Assigning the task and moving its status are proposed, and done only after the user's OK.
-
-Read `references/team-visibility.md` in Phase 1, before you confirm the task with the user: it says when to propose the assignment and each status move.
-
-## Phase messages
-
-Write every message to the user for someone who has not read the code, the notes or this skill, and who may come back to it after doing something else. It must be understood on its own, at a first reading. **Clear comes before short**: cut what the user does not need, never the words that make a line understandable.
-
-Before your first message to the user, read `references/phase-messages.md`: it shows a cryptic and a clear version of the same message.
-
-**Shape.** Keep this order. Skip a part only when it has nothing to say.
-
-1. **Where we are.** One line with the task, the phase that just ended and the one that comes next, for example `#42 Export to CSV · research done (3 of 8) · next: plan`.
-2. **What you need from the user.** One line: an OK, some answers, a choice, or "nothing, I go on with the plan".
-3. **What the task is about.** One line in plain words on what it fixes or builds, so the user can read the rest without remembering the issue.
-4. **What this phase found or did.** Only what is new, surprising or needs a decision. One item per line, each a full sentence that says what it is and why it matters, with `path:line` links instead of quoted code.
-5. **The questions**, last (see below).
-6. **What happens next.** One line on what you will do once they answer, and what a plain "OK" accepts.
-
-**Plain language.**
-
-- **Full sentences**, not fragments, arrows or lists of labels. `session check: 3 callers, 1 uncovered` tells the user nothing. "Three places check the session. The issue mentions two; the third is the export job (`path:line`), so we must decide whether this task covers it" does.
-- **This skill's own words stay inside the skill.** The user does not know them. Say what the thing is, in the language of the conversation:
-
-  | Instead of | Say something like |
-  |---|---|
-  | seam | where the test calls the code: this function, this endpoint, this screen |
-  | impact map | the places in the code this change touches |
-  | size verdict | whether the task fits in one session |
-  | edge case (at the test gate) | a test where something had to be decided that we had not agreed |
-  | plan record, summary record | the plan comment and the summary comment on the task |
-  | standards axis, spec axis | "does it follow the project's rules" and "does it do what the task asks" |
-  | deep profile, strong tier | using a more capable model for the plan and the tests |
-  | note keys, operation names (`move-status`, `create-record`) | never shown: say what you will do ("move the task to in progress") |
-
-  A working mode (pair, semi-autonomous, autonomous) may be named, but always with what it changes for the user.
-- **Names from the code** (a private field, a mock, an abbreviation such as `mic`/`sys`) are explained in a few words the first time they appear.
-- **Scenarios** are written as what the user does, what should happen and what happens today.
-- **Everything left out of scope** comes with its reason.
-- **Rewrite, never forward.** A subagent's hand-back is shorthand written for you. Read its note when you need the detail to explain something, then write the message from scratch for the user.
-
-**Keep the plan message light.** The plan message describes what the user will see change, in a few one-line items. File names, function and parameter names, and how the code is split go in the plan record; link to it in one line. Whatever the user does not need in order to say OK stays out of the message.
-
-**Scannable format.** If the `i-have-adhd` skill is installed (flow installs it), read its SKILL.md before your first message and apply its formatting rules to every message you write to the user in this skill: the action first, numbered steps, concrete time estimates, no preamble or recap. Its rules shape the message; they never replace the **Shape** and the **Plain language** rules above, which win where they differ. Don't switch the skill's persistent mode on for the rest of the session.
-
-**Length.** Aim for a body of about 10 lines, and go up to about 15 when the user needs the extra lines to decide; it is a guide, not a hard limit. Short, but never at the cost of information the user needs: clear comes before short. What the user does not need in order to decide (file paths, how the code is split, the reasoning behind a minor finding) goes in the note, with a link. Lists the user approves item by item (where to test and the scenarios, tests with open decisions, review findings) run one line per item. Don't recap earlier phases, don't retell what a subagent did, and don't list what went as expected: the detail lives in the notes, and the user can ask for it.
-
-**Questions.** Ask them as in `../flow-setup/asking-questions.md`: together, each standing on its own, with new or complex topics explained first. Never refer to something the user has not seen in this message.
-
-**Don't go silent.** Before a step that takes a while (a subagent, the full test suite), say in one line what starts now and what the user will get back. When a phase finds nothing worth reporting, say so in one line and go on.
-
-The final report (Phase 8) keeps its own shape, and the plain-language rules apply to it too.
+**The state note** (`flow/<repo>/<id>/state`) says where the task stands in a few fixed lines, so a break or a new session loses nothing. Rewrite it whole at the end of every phase, right before launching a role, and whenever you stop to wait for the user. When you are not sure where the task stands, read it first.
 
 ## Working modes
 
-Every task starts in the **Default working mode** set in the **Harnesses** section of `docs/agents/workflow.md` (an older **Agents** section is read the same way), or in **semi-autonomous** when it is not set. Say which mode the task starts in, and what it changes for the user, when you confirm the task in Phase 1. A default of `autonomous` counts as the user's yes only for a task that research finds small and simple: until research says so, and for any other task, work in semi-autonomous and tell the user why.
+A task starts in the **Default working mode** of the **Harnesses** section of `docs/agents/workflow.md`, or in semi-autonomous when it is not set. Say which one, and what it changes for the user, when you confirm the task.
 
-In **semi-autonomous** mode you stop at every phase that brings the user something to decide or review (see "No empty stops"), but the test gate stops only for the edge cases the plan did not settle, since the user already approved the seams and scenarios (see Phase 5). Changing to a mode that is not the repo's default needs the user's explicit yes:
+- **Semi-autonomous**: you stop at every phase that brings something to decide or review. The test gate stops only for what the plan did not settle.
+- **Pair**: the user also reviews every test. Propose it when the task has loose ends or is very complex.
+- **Autonomous**: you chain the phases. Suggest it after research when the task is small and simple. With the user's yes, read `references/autonomous-mode.md` and follow it. As the repo's default it counts as that yes only once research finds the task small and simple; until then, and for any other task, work in semi-autonomous and say why.
 
-- **Pair**: the user reviews every test. Propose it, as one question with your reasons, when the task has loose ends or is very complex: open questions the plan can't close, an impact map that spans several modules, an architectural choice between real alternatives. The usual moment is the end of research, together with the deep profile if that applies (see "Profiles").
-- **Autonomous**: you chain the phases on your own. Suggest it after research when the task is small and simple. When the user says yes, read `references/autonomous-mode.md` and follow it: it lists what you may skip and what you must still stop for.
-
-The user can ask for any mode when starting (for example `/flow-work #42, pair mode`) or at any moment ("show me every test", "work on your own", "back to semi-autonomous").
-
-## Changing an approved test
-
-Approved tests change only through the procedure in `references/approved-test-change.md`: the subagent stops without touching the test, the user decides, the tests subagent changes only those tests, and the change gets its own commit and a line in the plan record. Read it as soon as a test looks wrong. Never loosen an assertion only to make it pass.
+Any other change of mode needs the user's explicit yes. They can ask for one when starting (`/flow-work #42, pair mode`) or at any moment.
 
 ## Phase 0: Preflight
 
-1. Read `docs/agents/workflow.md`. If it does not exist, tell the user and ask, in one line, whether to run `flow-setup` now. If yes, read `../flow-setup/SKILL.md`, follow it, then come back here. If no, stop. If a field this skill needs is missing, ask only for that field.
-2. **Cheap leftover check, never blocking.** Look for the detectors of `../flow-setup/migrations.md` (only `Task memory` or `Engram sync` in `docs/agents/workflow.md`, or an `## Agent skills` block that still mentions them). If one hits, say in one line that the repo has leftovers from an older flow and that `/flow-setup` can clean them, then continue. Do not run the cleanup here.
-3. Read the tracker file (`docs/agents/tracker.md`, or the shared path in `workflow.md`). If only an old `docs/agents/issue-tracker.md` exists, offer to run `flow-setup` to convert it.
-4. Run `git status`. If there are uncommitted changes that are not part of this task, stop and ask the user what to do with them. When resuming (the task branch is checked out, or the task has a state note), changes on the task branch are part of the task: don't stop here, Phase 2 handles them.
+1. Read `docs/agents/workflow.md`. If it does not exist, ask in one line whether to run `flow-setup` now. If yes, follow `../flow-setup/SKILL.md` and come back here; if no, stop. If a field is missing, ask only for that field.
+2. If `workflow.md` or the `## Agent skills` block still mentions `Task memory` or `Engram sync`, say in one line that the repo has leftovers from an older flow and that `/flow-setup` can clean them, and go on.
+3. Read the tracker file. If only an old `docs/agents/issue-tracker.md` exists, offer to run `flow-setup` to convert it.
+4. Run `git status`. If there are uncommitted changes that are not part of this task, stop and ask what to do with them. When resuming, changes on the task branch belong to the task.
+
+If the repo has no remote or no code host, skip every `fetch`, `pull`, `push` and PR step in all phases; Phase 8 says how such a task ends.
 
 ## Phase 1: The task
 
-- **Task id given** (`#42`, `PROJ-123` or a URL): read it with `view-task`. State its title back to the user. **First look for an open PR of the task**: find its branch in the state note, the local branches or the remote (`git ls-remote --heads origin`, with the pattern in `workflow.md`), then `pr-status`. If the PR is open, go straight to Phase 9, whatever the state note says and even if there is none (another machine or agent): skip the rest of Phases 1 and 2. Otherwise, if it is assigned to someone else, or its status is already "in progress" or later, or a branch for it already exists on the remote with someone else's commits, tell the user and ask whether to continue before doing anything else: someone may already be on it.
-- **No id, and the conversation describes work to do**: the task comes from the conversation. Draft it with the template in `../flow-backlog/SKILL.md`, show it, and create it with `create-task` once the user approves. Then continue with that id.
-- **No id, and nothing in the conversation to make a task from** (for example a fresh session after the terminals closed): read `../flow-status/SKILL.md`, do its steps 2 and 3 (read only), and show its step 4 table without the continue commands or its closing "Then stop". Then ask, as one question, which task to resume, recommending the one that needs the user first, or whether to start a new one. Continue with the chosen task as if its id had been given. If it is checked out in another worktree, tell the user to open the agent there and run `/flow-work <ref>`, and stop. When the conversation does describe work, the case above wins.
+- **Task id given** (`#42`, `PROJ-123` or a URL): read it with `view-task` and say its title. Then see whether it was already started: its branch in the state note, the local branches or the remote (`git ls-remote --heads origin`, with the pattern in `workflow.md`), and `pr-status`.
+  - **Its PR is open**: go to Phase 9, whatever the state note says and even if there is none (another machine or agent).
+  - **Its PR is merged**: there is nothing to resume. Follow "After the merge", and say so.
+  - **It was abandoned** (the state note says so, or its PR was closed without merging): say when and why, if known, and ask whether to start again on a new branch, or continue on the old one if it still exists.
+  - **Someone else may be on it** (assigned to someone else, a branch with someone else's commits, or in progress with no state note and no branch of the user's): tell the user and ask before doing anything else, even when one of the cases below also fits.
+  - **It has a branch with no commits of its own and no state note** (for example, a worktree just created for it): it is a new task. Go on below, and use that branch in Phase 2 instead of creating one.
+  - **It has a state note, or a branch with commits, and no PR**: follow `references/resume.md`. Never go back to research or ask again what is settled.
+- **No id, and the conversation describes work to do**: draft the task with the template in `../flow-backlog/SKILL.md`, show it, and create it with `create-task` once the user approves.
+- **No id, and nothing to make a task from**: read `../flow-status/SKILL.md`, do its steps 2 and 3 (read only) and show its step 4 table without the commands. Ask which task to resume, recommending the one that needs the user first, or whether to start a new one. If the chosen one is checked out in another worktree, tell the user to open the agent there and run `/flow-work <ref>`, and stop.
 
 Then check its position:
 
 - **Parent**: `get-parent`.
-- **Open blockers**: `open-blockers`. If any blocker is still open, or `pr-status` shows its PR is not merged into the group branch, stop and tell the user which one.
-- **Children**: `list-children`. If the task itself has open children, it is a group. Ask which child to start, and suggest the first one with no open blockers.
+- **Blockers**: `open-blockers`, and `pr-status` of every task that blocks this one, open or closed. What counts is the code: a blocker is done when its PR is merged into the branch this task starts from (the group branch, or the base branch). If its task is still open then, say so and propose closing it (see "After the merge"). If its PR is not merged, stop and tell the user which one, even if the task is closed. A blocker with no PR is done when its task is closed.
+- **Children**: `list-children`. If the task has open children, it is a group: ask which child to start, suggesting the first one with no open blockers.
 
-**Resuming.** If the task branch already exists or the task has a state note, this is a resume, not a new start: never go back to research or re-ask what the note settled. Read the task with `view-task`, skip the task-start message below (confirmation, assignment and status questions), and go straight to the resume step in Phase 2, whose single message replaces it.
+If the task is a tiny change with nothing to decide (a text, a colour, a size), say in one line that `/flow-quick` does it with a single stop, and let the user choose.
 
-Show the user, in a few lines, the task as you understand it (title, what it asks for, parent and blockers) and the branch you will create. If `workflow.md` sets any role to another harness, say in one line which roles will run where (for example "implementation runs in OpenCode through Orca"), so the user's OK on the task also covers those launches. Start once they confirm. In the same message, ask whether to assign the issue to them and, unless `move-status` is not used, move it to "in progress" (see "Team visibility").
+Show the task as you understand it (title, what it asks for, parent and blockers), the branch you will create, the working mode, and which roles run in another harness, if any: the user's OK covers those launches too. In the same message, propose assigning the task and moving it to "in progress", as `references/team-visibility.md` says (not when the tracker file marks `assign` or `move-status` as not used). Start once they confirm.
+
+**When the request and the settings disagree**, ask. If what the user says for this task contradicts `docs/agents/workflow.md` (the language of the PR, the base branch…), don't pick one yourself: ask in that same message which one holds, proposing the user's request for this task. If they want it for every task, propose the edit of `workflow.md` too. A contradiction that shows up later is asked about when it appears.
 
 ## Phase 2: Branch
 
-Use the patterns and base branch in `docs/agents/workflow.md`. Before branching off a branch, bring it up to date: `git fetch origin`, check it out, then `git pull --ff-only`. Pulling with `--ff-only` is part of this flow and needs no confirmation; if it cannot fast-forward, stop and tell the user.
+Use the patterns and base branch in `docs/agents/workflow.md`. Before branching off a branch, update it: `git fetch origin`, check it out, `git pull --ff-only` (part of this flow, it needs no confirmation). If it cannot fast-forward, stop and tell the user. Create branches with `create-branch`, so each one is linked to its task; the user's OK on the task covers it.
 
-Create branches with `create-branch`, so each one is linked to its task:
+- **Child task**: if the group branch `feature/<parent-id>-<slug>` does not exist, create it from the updated base branch for the parent task, and push it. Then create `task/<id>-<slug>` from the updated group branch.
+- **Standalone task**: create `task/<id>-<slug>` from the updated base branch.
 
-- **Child task**: make sure the group branch `feature/<parent-id>-<slug>` exists. If it doesn't, create it from the updated base branch with `create-branch` for the parent task, and push it. Then update the group branch and create `task/<id>-<slug>` from it with `create-branch`.
-- **Standalone task**: update the base branch and create `task/<id>-<slug>` from it with `create-branch`.
-- Creating these branches is part of the flow and needs no extra confirmation once the user has confirmed the task.
-- If the task branch already exists, check it out and continue from where it was: read the task's state with `references/task-state.md` (the same steps `flow-status` uses), then check it against this task's plan record, its other notes and its commits. Fix any contradiction it found in the note, as "The state note" says. Tell the user in one message where the task stands, what was waiting on them, and what you will do next; continue once they confirm. `phase: parked` means the task was paused on purpose: say why and what was waiting. Uncommitted changes on the task branch belong to the task: list them in that message.
-  - A task whose PR is open never gets here: Phase 1 sent it to Phase 9. A closed pointer has no `running:` line.
-  - **A role that did not finish** (`running:` is not `none`): if it ran in another harness through an agent manager, first check with that manager's guide whether the worker is still running; if it is, wait for it as `references/other-harnesses.md` says and never launch a second writer. Otherwise, look for the role's result note (Engram under `flow/<repo>/<id>/<phase>`, or `.flow/work/<id>/<phase>.md`): if it is complete, use it and go on. If not, show the user what the role left (`git status` and a short summary of the diff) and propose, as one question: relaunch the role on top of those changes (recommended when they fit the plan), or set them aside and relaunch it from the last commit. Setting them aside is a command the user runs, given with its exact text: `git stash push -u -m "flow-<id>-<role>-leftover"`. Set `running:` back to `none` once it is settled.
+**Baseline run.** Before research, run the full suite and the typecheck once (skip what `workflow.md` marks `none`), saying in one line that it may take a while. Record the tests that already fail in the state note (`failing before`). From now on, "the suite passes" means "no new failures beyond that list". Those tests are never fixed unless the plan covers them, and the final report mentions them.
 
-**Baseline run.** Right after the branch exists (not when resuming), before research, run the full suite and the typecheck once (commands in `docs/agents/workflow.md`; skip it if they are `none`). Say in one line that it starts and may take a while. Record the tests that already fail in the state note (`failing before:`, a count or list plus the key of a note holding the details) and pass the list to the research brief. Tell the user in one line if any fail. From now on, "the full suite passes" means "no new failures beyond that list". A pre-existing failure is never fixed or touched by implement or fix subagents unless the plan covers it; the plan may propose it as out of scope or a follow-up. The final report and the summary record mention them.
+Tell the user in one line the branch name and whether any test already failed, and go on to research.
 
-Tell the user, in one line, the branch name (now linked to the task) and whether the baseline run found failing tests, then go on to research. The user already confirmed the branch in Phase 1, so there is nothing to wait for here.
+## Phases 3 to 9
 
-## Phase 3: Research (fast)
+| Phase | Read when it starts | It stops for |
+|---|---|---|
+| 3. Research | `references/phase-3-research.md` | questions, places the task did not mention, a task too big |
+| 4. Plan | `references/phase-4-plan.md` | the OK on the plan, with its questions |
+| 5. Tests | `references/phase-5-tests.md` | tests where something had to be decided |
+| 6. Implement | `references/phase-6-implement.md` | the `test` and `feat` commits |
+| 7. Review | `references/phase-7-review.md` | which findings to fix, the `fix` commit |
+| 8. Report and PR | `references/phase-8-pr.md` | the closing questions, opening the PR |
+| 9. Comments on the PR | `references/pr-review.md` | what to do with each comment |
 
-Brief a research subagent to read the issue, the parent issue's "Architecture notes" for a child task, the glossary and ADRs from `docs/agents/domain.md`, and the code and tests the task touches (the why of earlier work lives in comments and ADRs there). When **Code map** in `docs/agents/workflow.md` is not `none`, it first queries the map to locate the zones the task touches: what the map returns is a lead to verify against the code, never a fact. `flow-work` never installs the map and never commits it (its output folder must be git-ignored); if it is missing or stale, say so in one line and read the code instead. For `graphify`, found in third-party sources (check its README): output in `graphify-out/`, `graphify update .` refreshes it, and `graphify query "<question>" --graph graphify-out/graph.json` queries it. The brief also lists the tests that failed before the task (`failing before`), so the research does not blame them on the change. It checks the issue's "Preliminary notes" (libraries, connectors, APIs) against the code and the dependencies as they are today, and flags anything that no longer holds. It saves under `flow/<repo>/<id>/research` and returns:
-
-- What exists today that the task builds on (as `path:line` links).
-- An **impact map**: for each operation the task hooks into or changes (saving a record, assigning an item, sending an event, a function every caller must go through), every place in the code where that operation happens, found by searching the code for the operation itself, not taken from the issue's list. Each entry has its `path:line` and says whether the task covers it. A place the issue does not mention is an open question, never silently out of scope.
-- Every claim that narrows the scope ("X needs no change because…") with its evidence: the search it ran and what it found.
-- Open questions about the task itself.
-- A **size verdict**: does it fit one working session as one vertical slice? If not, a proposed split into smaller vertical slices.
-
-Before showing the research, **verify every scope-narrowing claim yourself** with one direct search. A wrong "this needs no change" spreads: it goes into the out-of-scope list, the plan writes no test for it, and the spec review checks the code against that list and approves the gap.
-
-Show the user the research as a phase message: what the task builds on, the places the change touches that the issue did not mention, the open questions, and whether the task fits in one session. Go on to planning once they agree; their comments go into the plan brief. If the size verdict says the task is small and simple, you may suggest autonomous mode in the same message. If it shows loose ends or a very complex task, propose pair mode and, if needed, the deep profile in the same message (see "Working modes" and "Profiles").
-
-**If the task is too big**, stop and offer the user, as one question:
-
-- **(a) Keep this task small**: trim it to the first slice and create the rest as new issues for later. If this task has a parent, they become siblings under the same parent. If not, they are created as standalone issues that this one blocks.
-- **(b) Turn it into a parent**: this task becomes the parent, the slices become its children (`create-child`) with blocking links (`add-blocker`), and the work continues on a group branch with the first child. Propose adding "Architecture notes" to its description (see `../flow-backlog/SKILL.md`), as an edit the user approves.
-
-Create the issues by following `../to-tickets/SKILL.md` with the overrides in `../flow-backlog/SKILL.md`. For (b), look at the task branch: `create-branch` already created and linked it on the remote, so renaming it locally would leave a stale linked branch there. If it has no commits of its own, create the group branch `feature/<id>-<slug>` with `create-branch` for the parent task from the updated base branch, push it, switch to it, and propose deleting the old task branch locally and on the remote, with the exact commands (for example `git branch -d <old>` and `git push origin --delete <old>`), which run only with the user's OK. If it has commits, ask the user how to proceed. Then continue with the chosen task.
-
-## Phase 4: Plan (strong)
-
-This is where the task gets its detail. The issue gives the big picture and some leads; the plan turns them into precise criteria, seams, scenarios and steps against the code as it is now. Expect it to refine or even contradict the issue: that is the point, and the description is then updated with a `## Changes` line.
-
-Brief a plan subagent with the issue and the research key. Point it to `references/tdd.md`, `references/tests.md` and `references/mocking.md` in this skill's folder. It saves under `flow/<repo>/<id>/plan` and returns:
-
-- Questions that remove ambiguity, each with the answer it would assume.
-- Refined acceptance criteria and an "out of scope" list. Each out-of-scope item that leaves out a place in the research's impact map gives its reason and evidence.
-- The **seams** (public interfaces) to test, each with one line on what it catches and what it misses. Every place in the impact map that the task covers is reached by at least one scenario.
-- The test scenarios, one per acceptance criterion where possible.
-- **Untestable parts**: anything with no reasonable seam for an automated test (configuration, visual styling, documentation-only changes, infrastructure scripts, third-party dashboards). For each, a short **manual verification** step instead: what to do and what you should observe. Prefer a test whenever a reasonable one exists; this is the exception, not a shortcut.
-- An implementation outline: steps, not file-level detail.
-- **Docs to touch**: the project documents this task makes stale or genuinely needs (following "Just enough docs" below) (a module's guide, the README, a user guide), each with what changes, or "none". Use the folder and rules in the **Docs** section of `docs/agents/workflow.md`; rules in the project's `AGENTS.md` or `CLAUDE.md` take precedence.
-- **ADR candidates**: the architectural decisions this plan makes (a new dependency, a pattern, a boundary between modules, a data model change), each with one line on why. Only decisions that are hard to reverse, affect more than one module, or were chosen between real alternatives (see `references/adr-template.md`). Most tasks have none. It also flags any conflict with an existing ADR or with the parent's "Architecture notes", which goes to the user as a question.
-
-Bring the plan to the user in **one round**, not two. Show the plan as it stands with the assumed answers: the refined acceptance criteria, where each test calls the code and what it catches, the scenarios, and any manual verification steps. In the same message, ask the questions, assumed answer first (see `../flow-setup/asking-questions.md`), and ask for the OK on the plan. Say that the OK also updates the task description with these criteria, when step 2 below applies, so that edit needs no separate stop. If an answer changes the plan, including by dropping something it had, update the plan yourself in your reply, without waiting to be asked: show only what changed (what now stays out and why, the criteria, scenarios or manual checks that go or change) and ask for the OK again. Never move on to the tests with a plan that differs from the last one the user saw. Ask a question before showing the plan only when the plan cannot be drafted without its answer.
-
-No test is written at a seam the user has not confirmed, and a part is only verified manually if the user agreed it can't be tested. Save the agreed result back to the same note.
-
-Then update the task (see "The task is the source of truth"):
-
-1. Create the plan record (`create-record`) with the agreed seams, scenarios and steps.
-2. The description must hold the acceptance criteria as a checklist (`- [ ]`), because the summary record and the final report grade the task against it. If the description has no acceptance criteria section (for example a bug report written from a template), or the refined criteria or the out-of-scope list differ from it, edit the description (criteria as they now stand, the `## Changes` line, and the link to the plan record). The user's OK on the plan covers this edit when the plan message showed the criteria and said so; otherwise show the exact change and wait. Never report "n/n criteria" for criteria that are not written in the description.
-
-## Phase 5: Tests (strong) and the test gate
-
-If the user agreed that the whole task has no testable seam, skip this phase: the agreed manual verification steps take the place of the tests, and Phase 6 ends by running them. If only some parts are untestable, write the tests for the rest as usual.
-
-Brief a tests subagent with the plan key. It writes only test files, matching the globs in `docs/agents/workflow.md`, at the confirmed seams and following `references/tests.md` and `references/mocking.md`. It runs them and confirms each fails **for the expected reason**: missing behaviour, not a syntax, import or setup error. It saves under `flow/<repo>/<id>/tests` and returns one line per scenario with its `path:line` link and its failure reason, and flags every **edge case**:
-
-- a test that departs from its approved scenario, or a scenario left without a test;
-- a scenario tested at a different seam than the one agreed, or a test that mocks the code it checks;
-- an expected value or behaviour the plan did not settle, which the tests subagent had to choose;
-- a test that still fails for a reason other than the expected one.
-
-**Semi-autonomous mode.** Check the hand-back yourself: every approved scenario has a test at its confirmed seam, and every test belongs to a scenario. A mismatch is an edge case too.
-
-- With edge cases: present only those, in the format below, and wait for the OK on them.
-- Without: don't wait. Show in one message the number of tests, that each fails for the expected reason and the command to run them, and go on to Phase 6.
-- In both cases, record the tests with the `.flow/work/<id>/approved-tests/` manifest (see below) at the gate; the user's OK on the edge cases does not commit anything. The `test(...)` commit comes in Phase 6, before the `feat` one. Once the user confirms that commit, its hash becomes the approved-tests reference: save it in the tests note and in the state note's `approved tests` line, and use it for the checks in Phases 6 and 7.
-
-**Pair mode.** Present every test to the user. This message is a long list, one line per test, so shape it for fast scanning, with the action first, numbered lines, no preamble and no recap (see "Scannable format" in "Phase messages").
-
-- First line: the action, "Review the tests and reply OK to continue."
-- One numbered line per scenario: what it checks, with a link to the test.
-- The command to run them.
-
-Wait for the OK. If the user wants changes, send them to the tests subagent and present again.
-
-After the OK, give the commit command, for example:
-
-```sh
-git add <test files> && git commit -m "test(<commit-ref>): <summary>" && git push
-```
-
-This commit is the record of the approved tests. Once the user confirms it is done, its hash is the approved-tests reference: save it under `flow/<repo>/<id>/tests` and in the state note's `approved tests` line. If the user does not want this commit, copy the test files to `.flow/work/<id>/approved-tests/` with a `sha256sum` manifest, and use that as the record instead.
-
-## Phase 6: Implement (fast)
-
-Brief an implement subagent with the plan and tests keys. It writes the minimum code that makes the tests pass, following the plan's outline, and must not edit any test file. It runs the single test files and the typecheck regularly, and the full suite once at the end (commands in `docs/agents/workflow.md`). If a test seems wrong or impossible to satisfy, it stops and reports it as step 1 of "Changing an approved test", instead of working around it. It saves under `flow/<repo>/<id>/implement`.
-
-The work can be split into several implement subagents, one after another, when the plan has clearly separate steps. Between them, tell the user in one line which step is done and which comes next. If a subagent returns a question, bring it to the user before continuing.
-
-**Just enough docs.** Document only what the code cannot easily tell: what a module or feature is for, how to use, run or configure it, flows that cross several modules, external integrations, and non-obvious constraints or gotchas. Don't restate what reading the code gives quickly (signatures, file-by-file or line-by-line walkthroughs, generated API listings), and don't record history (that lives in the issue and the ADRs). Prefer a few lines in an existing document over a new file. When in doubt, leave it out.
-
-**Docs.** With the tests green, update or create the documents listed in the plan's "Docs to touch" (an implement subagent, fast tier, never touching tests). Describe how things work now, not the history of the change: that lives in the issue and the ADRs. Create the docs folder only when a first document needs it, and then also its `README.md` from `../flow-setup/docs-readme-template.md`, in the language the repo's docs use, with its links adjusted if the docs folder is not `docs/`: it tells readers that these docs are deliberately short and where everything else lives. Keep its "Contents" list current whenever a document is added, renamed or removed. If the folder exists but has no such guide, propose adding it (or its "These docs are deliberately short" note to an existing index) as part of this step. If the plan said "none" but the change clearly makes a document stale, add it and tell the user.
-
-Then check it yourself:
-
-- **Manual verification**, if the plan has any: run the steps you can run yourself (a command, a build, a config check) and report what you observed; give the user the rest as a short checklist and wait until they confirm each one. A failed step is handled like a failing test.
-- `git diff <approved-tests-commit> -- <test globs>` is empty, using the latest approved-tests reference (or the files match the `.flow/work` manifest). If not, stop and tell the user.
-- The full suite and typecheck pass, with no new failures beyond `failing before`.
-
-If the implementation departed from the plan (a step changed, was added or was dropped), propose an edit of the plan record: the affected section updated, plus a line under "Changes to the plan". Apply it once the user approves. If the requirements changed too, propose the description edit as well.
-
-Give the commit command (`feat(<commit-ref>): …`, ending with `&& git push`) and wait, as in the hard rules. If the tests have no commit yet (semi-autonomous mode), give the `test(<commit-ref>): …` command first, adding only the test files, then the `feat` one, so the history still shows the tests before the code. Once the user confirms the `test` commit, its hash replaces the manifest as the approved-tests reference (see Phase 5).
-
-## Phase 7: Review (2 × fast, parallel)
-
-Read `references/code-review.md` and run its two axes as two parallel subagents:
-
-- **Fixed point**: the merge-base of the task branch with its target (the group branch, or the base branch for a standalone task). Diff with `git diff <merge-base>...HEAD`, plus `git diff` for anything not committed.
-- **Spec source**: the issue and the plan key. The spec axis also checks that the documents in "Docs to touch" match what the code now does: a stale or missing document is a finding, and so is a document that only repeats what the code already says ("Just enough docs"). It also rebuilds the impact map on its own, searching for each operation the task hooks into, and reports any place that is neither handled nor left out with evidence. The issue's out-of-scope list is a claim to check, not proof.
-- **Standards sources**: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.claude/rules/*`, `.cursor/rules/*`, `CONTRIBUTING.md`, `CODING_STANDARDS.md` and any other standards file, plus the smell baseline in `references/code-review.md`.
-- **Architecture sources**, for the standards axis: the ADRs and the glossary from `docs/agents/domain.md`, the parent's "Architecture notes" for a child task, and this task's ADR candidates. Any code that contradicts an ADR is a finding that cites it ("contradicts ADR-0007"); so is a domain term used differently from the glossary.
-
-Each saves under `flow/<repo>/<id>/review-standards` or `flow/<repo>/<id>/review-spec`. Show the findings as numbered tables, one per axis, and ask the user which to fix by number, as described in "Aggregate" in `references/code-review.md`. Head each table with what it answers ("Does it follow the project's rules?", "Does it do what the task asks?"), and write each finding so the user can decide without opening the file: what is wrong, and what happens if it stays.
-
-**A reviewer other than the implementer.** An author is the worst judge of their own work, and a model tends to repeat its own blind spots. So when the `review` row has several usable harnesses, run the review on the first one that is **not** the harness that ran `implement` (and `fix`, if it ran elsewhere), even when it is not first in the row. When the implementer was a subagent of the harness running the flow, that harness counts as the implementer. If every usable harness is the implementer, use the first one as the row says, and tell the user in one line that the review was not independent. **When in doubt, ask**: if you cannot tell which harness implemented (a resumed task whose notes do not say), or the rule leaves more than one real choice, ask which harness should review, as one question that recommends one (`../flow-setup/asking-questions.md`). Don't ask when the order of the row and this rule already settle it. Choosing a different model inside the same harness is not enough to count. With `+` (see below), the rule applies to the group: at least one member should differ from the implementer, and if only one does, it is the one to keep when another is missing.
-
-**Review in another harness.** When the `review` role in `docs/agents/workflow.md` is set to another harness, run the two axes through it as in "Who runs each role", with a read-only brief, for an independent second opinion. The harness is the one the table names for `review`, not a fixed pairing; a common choice is flow in Claude with review in Codex, or the other way round. When the section is missing, do the same only if an agent manager is installed and the user's own instructions ask for it. Otherwise, or when the other harness cannot be launched, the harness's own subagents run the review as described above.
-
-If any, brief a fix subagent with those findings. It never touches test files. Re-run the checks from Phase 6 (no new failures beyond `failing before`).
-
-**Review with two harnesses.** When the `review` row joins harnesses with `+` (for example `claude + codex`), run both axes on each of them at the same time, each with the same read-only brief, and merge what they report as `references/code-review.md` says ("Aggregate"). A harness that has no quota, cannot be launched or ends without its result note is skipped: go on with the others, and tell the user in one line which one did not take part ("Codex has no quota left; this review is Claude's only"). Never wait for it, retry it or stop the task for it. If none of the group is usable, use the next harness of the row, or a subagent. A harness that is only slow follows the usual wait of `references/other-harnesses.md`.
-
-**Re-review of the fixes.** Then run one short automatic review, read-only, fast tier, one subagent, over only the fix diff (with the first usable harness of the review row, not both): does each selected finding look resolved, and did the fix introduce a regression or touch something out of scope? If it finds nothing, go on without stopping and tell the user in one line. If it finds something, show it in the same numbered table format and ask which to fix. Run at most one such pass per fix round; don't loop.
-
-Then give the commit command (`fix(<commit-ref>): …` or `refactor(<commit-ref>): …`, ending with `&& git push`). If a fix changes the plan, propose the plan record edit as in Phase 6.
-
-## Phase 8: Final report and PR
-
-**Before/after, first.** If the change shows in a screen or in an API response, read `../flow-before-after/SKILL.md` and follow it, in every mode and without asking. Skip it when the user said no for this task, or when **Before/after in PRs** is `off` in `docs/agents/workflow.md` (a missing setting means `auto`). A defect it shows is fixed before the report, like a failed check in Phase 6. Its project file, if it is new, goes in a commit command. The result goes in the PR body; if it could not be made, the PR says why in one line.
-
-Write the report in this shape:
-
-1. **Detailed summary** at the top:
-   - what now works, in concrete terms;
-   - each acceptance criterion from the description with ✅ or ❌ (the same text, not a rewording);
-   - test results, and the manual verification results if any;
-   - review findings fixed and left open;
-   - any deviation from the plan;
-   - the tests that already failed before the task (`failing before`), if any;
-   - the documents created or updated;
-   - the ADR candidates, which become ADRs in the next step.
-   - propose ticking the met criteria in the description (`edit-description`, needs the user's OK).
-2. **Files to review, in vertical order**: tests → entry point → logic → data. One `path:line` link per file, with one line on what changed. The user reviews the code; do not ask them to skip it.
-3. **Short summary** at the end: three lines at most.
-
-**Close in one round.** The report is followed by several small decisions: ticking the met criteria, the ADR drafts and opening the PR (with the move to "in review"). Ask the ones that apply together, right after the report, as in `../flow-setup/asking-questions.md`, instead of one stop each. Then carry out what the user accepted in the order below, stopping only where a commit command has to be run.
-
-**Write the ADRs**, before the PR. For each ADR candidate from the plan that still holds after implementation and review, draft `docs/adr/<NNNN>-<title>.md` from `references/adr-template.md` (location and language as in `docs/agents/domain.md`). Show the drafts to the user and write them once they approve; if an ADR supersedes an older one, propose updating the old one's status too. Give the commit command `git add docs/adr && git commit -m "docs(<commit-ref>): add ADR-<NNNN> <title>" && git push`. Skip this step when there are no candidates.
-
-**Check the base branch.** Before opening the PR, follow `references/base-drift.md`: fetch, and if the target branch has commits the task branch lacks, propose merging it in (`git merge origin/<target>`, with the user's OK; never a rebase), then re-run the Phase 6 checks.
-
-Then open the PR, if the user said yes in the closing round, with `open-pr`:
-
-- `--base`: the group branch for a child task, or the base branch for a standalone task.
-- Title and body in the PR language from `docs/agents/workflow.md`.
-- The `closing-reference` for this task in the body, plus a link to the parent task if there is one.
-
-Then create the summary record on the task, with the PR link, and move the task to "in review" if the user accepted it in the closing round (skip it when `move-status` is not used). The user reviews and merges the PR. Tell them in one line that comments on the PR are answered by running `/flow-work <ref>` again, from any agent.
-
-**Close the state note.** Last, rewrite `flow/<repo>/<id>/state` as the closed pointer (four lines: ref and title with the date, then task, PR and branch links). Read `references/state-note.md` for the rules: the note is replaced whole (never appended to), and the task's working files in `.flow/work/<id>/` are deleted afterwards. It needs no confirmation: tell the user in one line that the task closed and the working folder was cleaned. Nothing about the task is saved or exported as knowledge: the code, tests, ADRs and tracker records hold it.
-
-## Phase 9: Answering the PR review
-
-When the user says the PR has comments, or `/flow-work <ref>` is run on a task whose PR is open, read `references/pr-review.md` and follow it. Read every comment with `pr-comments`, check it against the code, and **first explain**: what it says, whether it is right and why, what kind it is (an error, a small improvement, a change of behaviour, something for another task, a question), which phase it goes back to and which new tasks it would create. Fix nothing until the user agrees; then redo only the phases those comments need. Replies on the PR are drafted for the user and posted only with their OK.
+**Phase 9** starts when the user says the PR has comments, or when `/flow-work <ref>` is run on a task whose PR is open. It explains every comment first (what it says, whether it is right, what kind it is, what it would redo and which tasks it would create) and changes nothing until the user agrees.
 
 ## Parking or abandoning a task
 
-When the user says to park, pause, drop or abandon the task, read `references/park-task.md` and follow it. Parking keeps the work for later; abandoning closes it down. Both always stop for the user, in every mode.
+When the user says to park, pause, drop or abandon the task, read `references/park-task.md` and follow it. It always stops for the user, in every mode.
 
 ## After the merge
 
-When the user says the PR is merged:
+When the user says the PR is merged, or you find it merged:
 
-- **Child task**: list the siblings that are now unblocked and suggest the next one (`/flow-work <ref>`).
-- **All children closed**: run the group architecture review below, then offer to open the group PR from `feature/<parent-id>-<slug>` to the base branch with the parent's `closing-reference`.
-
-### Group architecture review (strong)
-
-Before the group PR, follow `references/group-review.md`: a read-only strong-tier subagent reviews the whole feature (coherence against the architecture notes, duplication between children, missing or contradicted ADRs, glossary drift, feature-level docs), and its findings become new child tasks, follow-ups or ADRs, always with the user's OK.
+1. **Check that the task is closed** (`view-task`). Code hosts close it on their own only when the PR goes into the default branch, so a child task, or a base branch such as `dev`, usually leaves it open. If it is open, propose moving it to done with `move-status`, or closing it when status moves are not used. An open task keeps blocking the ones that wait for it.
+2. Delete what is left in `.flow/work/<id>/`.
+3. **Child task**: list the siblings that are now unblocked and suggest the next one (`/flow-work <ref>`).
+4. **All children closed**: follow `references/group-review.md`, a review of the whole feature whose findings become new tasks or ADRs with the user's OK. Then offer to open the group PR from `feature/<parent-id>-<slug>` to the base branch with the parent's `closing-reference`.

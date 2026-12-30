@@ -51,7 +51,7 @@ When the tracker has no way to do an operation, use the alternative agreed here.
 
 | Missing in the tracker | Alternative |
 |---|---|
-| Comments, or editing them (`create-record`, `find-record`, `edit-record`) | **Task folder in the repo**: `<records folder, default .flow/tasks>/<id>/plan.md` and `summary.md`, committed with the work. Link the folder from the task description once (`<task folder URL on the code host>`). |
+| Comments, or editing them (`create-record`, `find-record`, `edit-record`) | **Task folder in the repo**: `<records folder, default .flow/tasks>/<id>/plan.md` and `summary.md`, committed with the work; `summary.md` is written before the PR, so it is part of it. Link the folder from the task description once (`<task folder URL on the code host>`). |
 | Hidden markers | A visible first line, e.g. `[flow:plan]`. |
 | Note blocks | A bold first line: "**Implementation notes, not requirements.**" |
 | Parent and child tasks | A "Parent: <ref>" line at the top of the child's description, and a "Tasks:" list in the parent's. Or a shared label or epic, if the tracker has one. |

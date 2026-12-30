@@ -9,9 +9,9 @@
 #   add --dry-run to any of them        show what would change, and any local edits that
 #                                       an update would overwrite; change nothing
 #   add --yes (project mode)            apply without asking when the update changes structure
-#                                       (see skills/flow-setup/migrations.md)
+#                                       (see skills/flow-setup/migrations.md) or overwrites your edits
 #
-# Links point at this repo, so a `git pull` here updates them.
+# Links point at this repo, so a `git pull` here updates them. Run it again when a version adds a skill.
 # Project mode uses copies so the project works on any machine and in CI; re-run it to update them.
 # Link modes run no script on update, so they cannot show migration notes: flow-setup does it.
 # Nothing is overwritten unless this script installed it.
@@ -28,8 +28,8 @@ repo_dir="$(cd "$(dirname "$script")" && pwd)"
 sources=("$repo_dir"/skills/* "$repo_dir"/vendor/mattpocock-skills/*/ "$repo_dir"/vendor/i-have-adhd/*/)
 
 usage() {
-  sed -n '2,16p' "$script" | sed 's/^# \{0,1\}//' >&2
-  exit 1
+  sed -n '2,14p' "$script" | sed 's/^# \{0,1\}//' >&2
+  exit "${1:-1}"
 }
 
 dry_run=0
@@ -104,12 +104,14 @@ migration_notes() {
 
 # Show what the update changes in the repo's structure and, unless it is a dry run, ask first.
 confirm_migrations() {
-  local agents_dir="$1" version="$2" target old old_key new_key notes answer
+  local agents_dir="$1" version="$2" target old old_key new_key notes
   target="$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "$repo_dir/package.json" 2>/dev/null | head -n 1)"
   new_key="$(version_key "${target:-$version}")"
   # A first install has nothing to migrate.
-  [[ -n "$new_key" && -d "$agents_dir/flow-work" ]] || return 0
+  [[ -n "$new_key" && -f "$agents_dir/flow-work/.flow-version" ]] || return 0
   old="$(installed_version "$agents_dir/flow-work")"
+  # The same build again, also one with no tag of its own yet.
+  [[ "$old" != "$version" ]] || return 0
   old_key="$(version_key "$old")"
   notes="$(migration_notes "$old_key" "$new_key")"
   [[ -n "$notes" ]] || return 0
@@ -119,10 +121,32 @@ confirm_migrations() {
   echo
   echo "$notes"
   echo
-  if ((dry_run)); then
-    return 0
-  fi
-  if ((assume_yes)); then
+  ask_to_continue
+}
+
+# Every skill whose copy was edited in the project since it was installed; an update replaces it whole.
+confirm_overwrites() {
+  local agents_dir="$1" src name edits status found=""
+  while read -r src; do
+    name="$(basename "$src")"
+    [[ -f "$agents_dir/$name/.flow-version" ]] || continue
+    status=0
+    edits="$(local_edits "$agents_dir/$name")" || status=$?
+    ((status == 2)) && continue
+    while IFS= read -r line; do
+      [[ -n "$line" ]] && found+="  $name/$line"$'\n'
+    done <<<"$edits"
+  done < <(each_source)
+  [[ -n "$found" ]] || return 0
+  echo "You edited these files in the project's copies, and this update replaces them:"
+  echo "$found"
+  ask_to_continue
+}
+
+# Goes on in a dry run or with --yes; otherwise only when the user says so.
+ask_to_continue() {
+  local answer
+  if ((dry_run || assume_yes)); then
     return 0
   fi
   if [[ ! -t 0 ]]; then
@@ -230,6 +254,8 @@ install_project() {
     return 0
   fi
 
+  confirm_overwrites "$agents_dir"
+
   mkdir -p "$agents_dir" "$claude_dir"
 
   while read -r src; do
@@ -288,10 +314,24 @@ for arg in "$@"; do
   case "$arg" in
     --dry-run) dry_run=1 ;;
     --yes) assume_yes=1 ;;
+    --project | --user | --claude | --dir) args+=("$arg") ;;
+    -h | --help) usage 0 ;;
+    -*)
+      echo "Unknown option: $arg. Nothing was changed." >&2
+      usage
+      ;;
     *) args+=("$arg") ;;
   esac
 done
 set -- "${args[@]+"${args[@]}"}"
+
+# One mode and its folder: anything else is a typo, and guessing would install in the wrong place.
+expected=2
+[[ "${1:-}" == --user ]] && expected=1
+if (($# > expected)); then
+  echo "Too many arguments: $*. Nothing was changed." >&2
+  usage
+fi
 
 case "${1:-}" in
   --project)

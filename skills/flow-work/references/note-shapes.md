@@ -1,6 +1,6 @@
 # Shape and size of the notes
 
-Read from `SKILL.md` ("Notes") and put in every subagent brief. A note is **working memory for the next role**, not a report and not a log. The user rarely reads it, and the task's records hold what lasts. Write only what the next reader cannot get quickly from the code, the task or the diff.
+Read from `references/roles.md` and put in every subagent brief. A note is **working memory for the next role**, not a report and not a log. The user rarely reads it, and the task's records hold what lasts. Write only what the next reader cannot get quickly from the code, the task or the diff.
 
 **Size.** Aim for about 20 lines, and never more than 30. Fewer long lines, no tables of figures.
 

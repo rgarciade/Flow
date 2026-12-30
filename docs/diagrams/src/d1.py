@@ -1,5 +1,5 @@
 from lib import *
-d=D(900,560,"overview","How flow works","Four steps from an idea to merged code: flow-setup asks once how you work, flow-backlog turns ideas into tasks, flow-work builds one task with you, and you review and merge the pull request; comments on it go back to flow-work, and then the next task starts. What flow-setup learned about the project is reused by the other skills. flow-status and flow-before-after help along the way.")
+d=D(900,588,"overview","How flow works","Four steps from an idea to merged code: flow-setup asks once how you work, flow-backlog turns ideas into tasks, flow-work builds one task with you, and you review and merge the pull request; comments on it go back to flow-work, and then the next task starts. What flow-setup learned about the project is reused by the other skills. flow-quick makes small changes without those steps; flow-status and flow-before-after help along the way.")
 d.header("HOW FLOW WORKS","From an idea to merged code, one task at a time")
 W,H,GAP,Y=192,182,24,104
 def step(i,title,who,lines,you=None,main=False):
@@ -31,13 +31,16 @@ for c in (c2,c3): d.path([(c,MY),(c,Y+H)],LNK,mk="l")
 d.label(c2+10,317,"SO IT NEVER ASKS TWICE","start")
 # helpers
 HY=440
-def helper(x,q,who,line):
-    d.box(x,HY,408,64,"",dash=True)
-    d.text(x+16,HY+26,q,13,700,INK,"start")
-    d.text(x+392,HY+26,who,11,600,LNK,"end",mono=True)
-    d.text(x+16,HY+47,line,12,400,MUT,"start")
-helper(30,"Where did I leave off?","flow-status","Lists your open tasks and how to continue each one.")
-helper(462,"What did this change?","flow-before-after","Puts screens or API responses side by side in step 4.")
-d.chip(30,527,40,"YOU",h=15);d.text(78,538,"your decision: flow stops and waits for you",11,400,MUT,"start")
-d.text(870,538,"blue: the skill that does it",11,400,LNK,"end")
+def helper(i,q,who,l1,l2):
+    x=30+i*286
+    d.box(x,HY,268,92,"",dash=True)
+    d.text(x+14,HY+24,q,13,700,INK,"start")
+    d.text(x+14,HY+42,who,11,600,LNK,"start",mono=True)
+    d.text(x+14,HY+62,l1,12,400,MUT,"start")
+    d.text(x+14,HY+78,l2,12,400,MUT,"start")
+helper(0,"Just a small change?","flow-quick","A text, a colour, a button: done","at once. You decide only at the end.")
+helper(1,"Where did I leave off?","flow-status","Lists your open tasks and how","to continue each one.")
+helper(2,"What did this change?","flow-before-after","Puts screens or API responses","side by side in step 4.")
+d.chip(30,555,40,"YOU",h=15);d.text(78,566,"your decision: flow stops and waits for you",11,400,MUT,"start")
+d.text(870,566,"blue: the skill that does it",11,400,LNK,"end")
 d.save()

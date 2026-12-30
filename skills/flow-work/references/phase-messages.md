@@ -1,181 +1,91 @@
-# Phase message examples
+# Messages to the user
 
-Worked examples for "Phase messages" in `SKILL.md`. Read them once, before your first message to the user.
+Read from `SKILL.md` before your first message. Write for someone who has not read the code, the notes or this skill, and who may come back after doing something else. **Clear comes before short**: cut what the user does not need, never the words that make a line understandable.
 
-They show the **shape and the tone**, not the content: never copy their wording, and write in the language of the conversation. The task in every example is invented.
+## Shape
 
-## After research
+Keep this order, and skip a part only when it has nothing to say:
+
+1. **Where we are**: the task, the phase that ended and the next one.
+2. **What you need from the user**: an OK, some answers, a choice, or "nothing, I go on with the plan".
+3. **What the task is about**, in one plain line.
+4. **What this phase found or did**: only what is new, surprising or needs a decision. One full sentence per item, saying what it is and why it matters, with `path:line` links instead of quoted code.
+5. **What happens next**, and what a plain "OK" accepts.
+6. **The questions**, last and in their own block, as `../flow-setup/asking-questions.md` says.
+
+Use Markdown, so it can be scanned: a heading per block, one idea per line, a blank line between blocks. Never a paragraph with "1) … 2) … 3) …" inside. If the `i-have-adhd` skill is installed, read it before your first message and apply its formatting rules; this page wins where they differ. Don't switch on its persistent mode.
+
+**Length.** About 10 lines, up to 15 when the user needs them to decide. Lists approved item by item (scenarios, findings) take one line per item. Don't recap earlier phases, retell what a subagent did, or list what went as expected.
+
+**Keep the plan light.** It says what the user will see change, in a few lines. Files, functions, parameters and how the code is split go in the plan record, one link away.
+
+**Don't go silent.** Before a step that takes a while, say in one line what starts now and what the user will get. A phase with nothing worth reporting says so in one line.
+
+The final report (Phase 8) has its own shape, in plain language too.
+
+## Plain language
+
+- **Full sentences**, not fragments, arrows or labels.
+- **This skill's own words stay inside the skill.** Say what the thing is:
+
+  | Instead of | Say something like |
+  |---|---|
+  | seam | where the test calls the code: this function, this screen |
+  | impact map | the places in the code this change touches |
+  | size verdict | whether the task fits in one session |
+  | edge case (at the test gate) | a test where something had to be decided that we had not agreed |
+  | plan record, summary record | the plan comment and the summary comment on the task |
+  | standards axis, spec axis | "does it follow the project's rules", "does it do what the task asks" |
+  | deep profile, strong tier | using a more capable model for the plan and the tests |
+  | note keys, operation names | never shown: say what you will do ("move the task to in progress") |
+
+- A working mode may be named, always with what it changes for the user.
+- **Names from the code** are explained in a few words the first time.
+- **Scenarios** say what the user does, what should happen and what happens today.
+- **Everything left out of scope** comes with its reason.
+- **Rewrite, never forward**: a subagent's hand-back is shorthand written for you.
+
+## Examples
+
+They show the shape and the tone, not the wording. Write in the language of the conversation. The task is invented.
 
 **Cryptic. Don't write this:**
 
-```
-Research done. Impact map: 3 sites (1 uncovered: mailer.js:30). Seams TBD.
-Size verdict: OK. Open q: date fmt (ISO vs locale)? Proceed?
-```
+> Research done. Impact map: 3 sites (1 uncovered: mailer.js:30). Seams TBD. Size verdict: OK. Open q: date fmt (ISO vs locale)? Proceed?
 
-What is wrong with it:
+**A plan nobody can judge. Don't write this either:** names of parameters, files and channels, "6 seams and 21 scenarios", and the questions lost at the end of the same paragraph.
 
-- It uses the skill's own words (impact map, seams, size verdict), which the user has never been taught.
-- "1 uncovered" does not say what is uncovered, or why the user should care.
-- The question gives no reason to prefer one answer, and no recommendation.
-- It does not say what an "OK" would accept, or what happens next.
+**Clear. A plan with its questions:**
 
-**Clear. Write this:**
+```markdown
+**#42 Export recordings to CSV** · plan ready (4 of 8) · next: tests
 
-```
-#42 Export recordings to CSV · research done (3 of 8) · next: plan
-
-I need 1 answer from you. Then I write the plan.
-
-Adds a button that downloads the recordings list as a CSV file. Fits in one session.
-The list screen already loads everything the file needs, so no new query.
-
-1. Dates are formatted in 3 places (the list, the detail screen and the email
-   summary), and the issue mentions only one. The file has to follow one of
-   them, or it will show dates differently from the screen. Which format?
-   a) ISO (2026-11-04 17:30): sortable in any spreadsheet. Recommended.
-   b) The screen's format (4 Nov, 17:30): familiar, but sorted as text.
-
-"OK" accepts a. Where the 3 places are: in the research note (link).
-```
-
-A message like this is about 10 lines. When the user needs more to decide, 15 is fine; what must not happen is a wall of text, or a short message that leaves out what the user needs.
-
-## The plan, in one round
-
-The plan is already drafted with the assumed answers, so the user sees the questions and the result together.
-
-```
-#42 Export recordings to CSV · plan ready (4 of 8) · next: tests
-
-I need your OK on this plan. Two questions below already have an assumed answer.
+I need your OK on this plan and 2 answers.
 
 The task adds a button that downloads the list of recordings as a CSV file.
 
-What "done" means (these replace the criteria in the task description):
-1. The button downloads a file with one row per recording visible in the list.
-2. Filters applied to the list also apply to the file.
-3. Dates are written in ISO format.
+## What you will see change
 
-Where the tests call the code:
-- buildCsv(recordings) in src/services/csv.js: the function that turns the
-  list into text. It catches wrong columns, dates and escaping. It does not
-  check that the button is wired to it.
-- The Recordings screen, clicking the button: it catches the wiring and the
-  filters. It does not check the content of the file in detail.
-
-Scenarios:
-1. With three recordings in the list, the file has a header and three rows.
-2. With a filter that leaves one recording, the file has one row. Today there
-   is no export at all.
-3. A title containing a comma stays in one column.
-
-Left out, and why:
-- Exporting the transcriptions: they can be megabytes each, which needs a
-  different file format. A separate task.
-
-Question 1. What should the file be called?
-  a) recordings-2026-11-04.csv, so several downloads don't overwrite each other.
-     Recommended, and what the plan assumes.
-  b) recordings.csv, always the same name.
-
-Question 2. Should an empty list still download a file?
-  a) Yes, with only the header: the button always does the same thing.
-     Recommended, and what the plan assumes.
-  b) No, the button is disabled when the list is empty.
-
-A plain "OK" accepts the plan with both assumed answers, and I update the task
-description with the three criteria above. Then I write the tests.
-```
-
-### A plan message that is too dense
-
-The plan above is clear, but a plan can also bury the user in detail they cannot judge. **Don't write this:**
-
-```
-Plan summary:
-- HTTP client. CsvExporter gains 3 optional parameters: delimiter, a BOM flag
-  and an onProgress callback. Existing callers pass none, so their output does
-  not change (src/services/csvExporter.js:9-21).
-- Storage. Export history goes in a separate exports.json, written only by the
-  main process, over 2 new IPC channels.
-- Tests. 6 seams and 21 scenarios, plus 4 manual checks.
-- Docs: src/services/README.md.
-
-Questions: 1. ... 2. ... 3. ...
-```
-
-What is wrong with it:
-
-- Names of parameters, files and channels fill the message, and the user cannot judge any of them.
-- "6 seams and 21 scenarios" says nothing the user can act on; "what I test and what you check yourself" would.
-- The questions come after the wall of text, although the top line announces them.
-
-**Write this instead:**
-
-```
-#42 Export recordings to CSV · plan ready (4 of 8) · next: tests
-
-I need your OK on the plan and your answers to 3 questions. A plain "OK" accepts my recommendations.
-
-The task adds a button that downloads the list of recordings as a CSV file.
-
-What you will see change:
 1. A "Download CSV" button on the Recordings screen.
 2. The file follows the filters applied to the list.
-3. A history of past exports, kept on this computer.
+3. Dates are written like 2026-11-04, so any spreadsheet can sort them.
 
-Question 1. ...
-Question 2. ...
-Question 3. ...
+## What I test
 
-You will have to check by hand: that Excel opens the accents correctly, and the button in light and dark mode.
-Technical detail and the test scenarios: in the plan on the task (link).
+- With a filter that leaves one recording, the file has one row.
+- A title with a comma stays in one column.
 
-Once you answer, I write the tests. Nothing is committed yet.
+You check by hand that Excel shows the accents correctly.
+
+## Left out
+
+- The transcriptions: they can be megabytes each. A separate task.
+
+The technical detail is in the plan on the task (link). With your OK I update the task's criteria and write the tests.
 ```
 
-The files, parameters and channels stay in the plan record, one link away.
+The questions follow, apart: with the question tool, or as the `## Questions` block.
 
-## A role launched in another harness
+**A review finding.** One line, so the user can decide without opening the file: `csv.js:22` · "A title with a double quote breaks the row: every value after it shifts one column", not "Unescaped quotes".
 
-The user must see at once that the work is somewhere else and that they wait. **Don't write this** (the status is buried in the middle of a list of details):
-
-```
-- Commit done: 35a6e2f test(#18): cover race invite link join flow.
-- Implementation: runs in opencode (glm-5.3-flash) through Orca, in this same
-  directory. Orca tells me when it ends, so you don't need to do anything.
-- What it will do: create the route and the screen, and map the 404...
-- Afterwards: I check the approved tests are intact and the suite passes...
-```
-
-**Write this:**
-
-```
-⏳ Waiting: the implementation is running in OpenCode (glm-5.3-flash), not here.
-
-You don't need to do anything. Orca tells me when it finishes and I continue on my own.
-Don't send me anything until then.
-
-What it does: creates the route and the screen, and maps the 404 on the race screen.
-It cannot change tests or commit.
-Then I will: check the approved tests are intact, run the suite, and give you the commit.
-```
-
-The commit that was just made is a separate line above the block, or goes in the next message.
-
-## A review finding
-
-One line per finding, written so the user can decide without opening the file. Four columns and short cells, so the table does not collapse into a vertical layout in a narrow terminal.
-
-**Cryptic:**
-
-```
-| 3 | must fix | `csv.js:22` · Unescaped quotes | Escape per RFC 4180 |
-```
-
-**Clear:**
-
-```
-| 3 | must fix | `csv.js:22` · A title with a double quote breaks the row: every value after it shifts one column. | Double the quotes inside the value. |
-```
+A role launched in another harness has its own message, in `references/other-harnesses.md`.

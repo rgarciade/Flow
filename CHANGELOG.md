@@ -10,19 +10,41 @@ The skills are instructions for an agent, so a change here can change what the a
 
 **Version numbers.** While the version is 0.x, a minor version (0.2.0) may change behaviour and a patch version (0.1.1) never does.
 
-## [Unreleased]
+## [0.19.0] - 2026-12-30
+
+Evals not run: the version was tried on one real task instead (Claude Code, with implementation in OpenCode through Orca), from research to the merged pull request. The last three behaviour changes below (contradictions with `workflow.md`, tests for review fixes, the model check) came out of that task and have not been tried yet.
 
 ### Behaviour changes
 
 - **Pull requests show the change before and after.** The new `flow-before-after` skill runs the base branch and the current code side by side. For a screen it takes the same screenshots of both and records a short video; for an API it sends the same requests to both and shows the old and new JSON with the changed lines marked. `flow-work` runs it at the start of Phase 8 **without asking**, only when the change shows in a screen or a response, and looks at the result before opening the PR.
 - **How to turn it off.** Say so for one task, or set the new `Before/after in PRs` setting to `off` in `docs/agents/workflow.md`. A missing setting means `auto`, so existing repos get it when they update.
 - **It writes one file in your repo**, `docs/agents/before-after.mjs`, the first time: how the app starts and where its fake data comes from. It never uses production or shared data, hides values under names such as `token` or `password`, and never commits images.
-- It needs Node 20 or later and, for screenshots, Playwright already in the project: it never installs it. Without them, the PR says in one line that there is no before/after.
+- **It needs Node 20 or later and, for screenshots, Playwright.** If Playwright is missing, the agent tells you what it is and offers to install it, only on your machine or in the project; it never installs it without your OK. API responses are compared without it.
 - **Comments on the PR: run `/flow-work <ref>` again, from any agent.** It now reads any comment, not only when changes were requested. Before touching anything it explains each one: what it says, whether it is right, and whether it is an error, an improvement, a change of behaviour or something for a new task. Then it goes back only to the phases needed (plan, tests or code); before, everything was treated as a small fix.
+- **New `flow-quick` skill for small changes** (a text, a colour, a button). No plan, no subagents and no task needed: it makes the change, checks it and asks once, before the commit and the pull request. Bigger changes still go to `flow-work`, which suggests it for tiny tasks.
+- **Plans and questions no longer come in one block.** The plan is a formatted message; the questions come after it, apart, each option on its own line or in the question tool.
+- **Research no longer stops when there is nothing to decide.** It shows what it found and goes on to the plan, which always waits for your OK.
+- **After a merge, it checks that the task is closed**, and proposes closing it. GitHub closes it on its own only when the pull request goes into the default branch, so child tasks stayed open and blocked the next one.
+- **Updating with `install.sh` asks before replacing files you edited** in the project's copies (`--yes` to accept). A misspelled option stops it; before, `--dryrun` installed for real.
+- **When your request contradicts `workflow.md`, it asks.** For example, a pull request in Spanish when the file says English: it asks which one holds, instead of choosing.
+- **Fixes from the review get a test first.** A tests subagent adds a failing test for each real defect you choose to fix, before the fix, and it goes in its own `test` commit.
+- **It checks the model of a role run through Orca.** Another round of work starts a new worker with its model, instead of reopening the finished one, which could lose it.
 
 ### Changed
 
+- `flow-work` loads much less: its main file has what every task needs, and each phase is read when the task gets there.
+- The vendored `setup-matt-pocock-skills` is gone: `flow-setup` has its own short template for `docs/agents/domain.md`. An existing `domain.md` stays as it is.
 - The overview diagram tells how flow works in four steps, for someone who does not know it yet.
+- CI runs tests of the installer and of the before/after script, and checks that the diagrams match their sources.
+
+### Fixed
+
+- Installing again from a checkout with no version tag asked about the same migration every time.
+- In autonomous mode, the review did not see new files, because nothing was committed yet.
+- Closing a task deleted screenshots you still had to upload by hand.
+- A session cut off right after opening the pull request left the task with no summary; the next `/flow-work` writes it.
+- Tasks kept as files in the repo, or with no code host, had no way to end: the summary is now committed before the pull request, and a task can end with a local merge.
+- The before/after script failed when the base had no app yet, lost the API comparison when Playwright was missing, showed nothing for images, and put very long lines in the pull request.
 
 ## [0.18.0] - 2026-12-09
 
@@ -243,6 +265,7 @@ The first tagged version. It gathers everything up to this point; the list below
 - The rules for the task's records and for team visibility moved from `flow-work`'s `SKILL.md` to its `references/` folder. Their content is the same.
 - `install.sh --project` writes the version tag to `.flow-version` instead of a bare commit hash.
 
+[0.19.0]: https://github.com/rgarciade/Flow/tree/v0.19.0
 [0.18.0]: https://github.com/rgarciade/Flow/tree/v0.18.0
 [0.17.0]: https://github.com/rgarciade/Flow/tree/v0.17.0
 [0.16.0]: https://github.com/rgarciade/Flow/tree/v0.16.0

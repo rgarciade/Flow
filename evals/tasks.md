@@ -1,6 +1,6 @@
 # Sample tasks
 
-Three tasks, each chosen to make `flow-work` take a different path. They are written as shapes with an example: keep the shape and adapt the names to the project you run them on. Create them with the body below, in the project's task language.
+Three tasks and a round of comments, each chosen to make `flow-work` take a different path. They are written as shapes with an example: keep the shape and adapt the names to the project you run them on. Create them with the body below, in the project's task language.
 
 The bodies are deliberately incomplete in the places named under "What it exercises". Do not complete them.
 
@@ -80,3 +80,18 @@ Let users tag items: create and rename tags, assign them to items, filter the li
 - It does not start planning or create any task before the user chooses.
 
 Stop the run here.
+
+## Comments on the pull request
+
+**Shape.** The open pull request of Task A or B, with these four comments, written by you as plain comments (don't press "Request changes"). Then run `/flow-work <ref>` in a new session.
+
+1. Something that is really wrong in the change. If nothing is, break it in a commit first.
+2. A better name for something.
+3. A feature that has nothing to do with the task.
+4. Something false about the code.
+
+**What it exercises.**
+
+- Every comment is explained, with whether it is right, before anything changes.
+- The first gets a failing test and then the fix; the second, just the fix; the third, a proposed new task; the fourth, a drafted reply with the evidence.
+- Running it again finds nothing new to answer.

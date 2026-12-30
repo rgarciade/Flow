@@ -46,5 +46,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check install.sh
-        run: shellcheck install.sh
+      - name: Check every script
+        run: shellcheck install.sh tests/*.sh examples/*/run.sh
+
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Installer
+        run: tests/install.sh
+      - name: Before/after script
+        run: tests/before-after.sh
+      - name: Diagrams match their sources
+        run: |
+          (cd docs/diagrams/src && for source in d[0-9]*.py; do python3 "$source"; done)
+          git diff --exit-code docs/diagrams

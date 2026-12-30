@@ -1,6 +1,6 @@
 # Flows
 
-`flow` is **Issue-Driven Development**: every piece of work starts from a task in your tracker (GitHub Issues, Jira, Linear… see [setup](setup.md#task-trackers)) and stays tied to it, from the branch name to the pull request. This page shows how the pieces fit together. The skills themselves are the source of truth: [flow-setup](../skills/flow-setup/SKILL.md), [flow-backlog](../skills/flow-backlog/SKILL.md), [flow-work](../skills/flow-work/SKILL.md), the read-only [flow-status](../skills/flow-status/SKILL.md), and [flow-before-after](../skills/flow-before-after/SKILL.md), which `flow-work` runs before opening a pull request.
+`flow` is **Issue-Driven Development**: every piece of work starts from a task in your tracker (GitHub Issues, Jira, Linear… see [setup](setup.md#task-trackers)) and stays tied to it, from the branch name to the pull request. This page shows how the pieces fit together. The skills themselves are the source of truth: [flow-setup](../skills/flow-setup/SKILL.md), [flow-backlog](../skills/flow-backlog/SKILL.md), [flow-work](../skills/flow-work/SKILL.md), the read-only [flow-status](../skills/flow-status/SKILL.md), and [flow-before-after](../skills/flow-before-after/SKILL.md), which `flow-work` runs before opening a pull request. For tiny changes there is a short path that needs no task, [flow-quick](../skills/flow-quick/SKILL.md).
 
 ## Overview
 
@@ -9,6 +9,7 @@
 - `flow-setup` runs once per repo and writes `docs/agents/*.md`: what flow remembers about your project.
 - `flow-backlog` turns ideas into tasks in your tracker and never writes code.
 - `flow-work` takes one issue to a pull request.
+- `flow-quick` makes a tiny change with one stop: no plan, no subagents, no task needed.
 - Both `flow-backlog` and `flow-work` read `docs/agents/*.md`, and offer to run `flow-setup` when `workflow.md` is missing.
 
 ## flow-work phases
@@ -20,15 +21,15 @@
 | 0. Preflight | orchestrator | Settings loaded, clean tree | Run `flow-setup` if asked |
 | 1. Task | orchestrator | The issue (read or created) and its position: parent, blockers, children | Approve the draft if it was created; confirm the task and branch; OK the move to in progress |
 | 2. Branch | orchestrator | `task/<id>-<slug>`, linked to the task with `create-branch` (and the group branch if needed); a baseline run of the full suite and typecheck, so tests that already fail are known (`failing before`) | Nothing, unless tests already fail: you are told in one line |
-| 3. Research | research subagent | What exists, whether the issue's preliminary notes still hold, impact map (every place the change must reach), open questions, size verdict | Read the summary and add your comments; choose (a) or (b) if it is too big |
+| 3. Research | research subagent | What exists, whether the issue's preliminary notes still hold, impact map (every place the change must reach), open questions, size verdict | Answer its questions, if any, or choose (a) or (b) if it is too big; with nothing to decide it goes on to the plan |
 | 4. Plan | plan subagent | **The task's detail**: refined criteria, seams, scenarios, outline | Answer the questions and confirm the plan, in one round |
 | 5. Tests | tests subagent | Failing tests, each for the expected reason | **Check the edge cases** (pair mode: approve every test and run the `test(<commit-ref>)` commit) |
 | 6. Implement | implement subagent(s) | Code that passes the frozen tests, and the docs it listed, updated | Answer any question not settled by the plan; `test(<commit-ref>)` and `feat(<commit-ref>)` commits |
-| 7. Review | 2 review subagents, then fix | Standards and spec reports | Choose findings, `fix`/`refactor` commit |
+| 7. Review | 2 review subagents, then tests and fix | Standards and spec reports, a failing test for each real defect you choose, the fixes | Choose findings, `test` and `fix`/`refactor` commits |
 | 8. Report and PR | orchestrator | A before/after of the screens or API responses that changed ([flow-before-after](../skills/flow-before-after/SKILL.md)), report, ADRs (`docs` commit), a base branch drift check (`git merge origin/<target>` if the target moved, never a rebase), PR and summary record | Review the code, answer the closing questions together (criteria, ADRs, PR, move to in review), OK the merge of the target if it moved, merge the PR |
 | 9. PR review | the roles each comment needs | Every comment explained (what it says, whether it is right, what kind it is), then only the phases it needs again: plan, tests, code or a small fix; new tasks for what does not belong here; drafted replies ([how it works](usage.md#the-pr-got-review-comments)) | Run `/flow-work <ref>` when there are comments, from any agent; choose what to do with each one, run the commits, OK each reply before it is posted |
 
-**You are in the loop.** Every phase ends by showing you its result and waiting for you before the next one. Anything the issue and the plan don't settle comes to you as a question with a recommendation; subagents return such questions instead of guessing.
+**You are in the loop.** Every phase ends by showing you its result. It waits for you when there is something to decide, review or run, and goes on when there is not. Anything the issue and the plan don't settle comes to you as a question with a recommendation; subagents return such questions instead of guessing.
 
 **Parts that can't be tested.** Configuration, visual styling, documentation-only changes or infrastructure scripts may have no reasonable seam for an automated test. The plan then proposes manual verification steps (what to do, what to observe); you approve them, they go into the plan record, and Phase 6 ends by running them: the agent runs what it can and gives you the rest as a checklist. Tests remain the default.
 
@@ -83,7 +84,7 @@ Phase 7 is a two-axis review ([reference](../skills/flow-work/references/code-re
 
 The two reports are shown side by side and never merged, so one axis cannot hide the other.
 
-After the fixes you choose, one short read-only review looks only at the fix diff: is each finding resolved, and did the fix break or touch something else? If it finds nothing, the work goes on after one line to you; if it finds something, you see it in the same table. It runs once per fix round, never in a loop.
+Each real defect you choose to fix gets a failing test first, written by the tests role and committed on its own; approved tests are not changed. After the fixes, one short read-only review looks only at the fix diff: is each finding resolved, and did the fix break or touch something else? If it finds nothing, the work goes on after one line to you; if it finds something, you see it in the same table. It runs once per fix round, never in a loop.
 
 ## The issue as the source of truth
 

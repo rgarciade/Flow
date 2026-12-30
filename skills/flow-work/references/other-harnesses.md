@@ -1,6 +1,6 @@
 # Roles in another harness
 
-Read from `SKILL.md` ("Who runs each role") when a role is set to `<manager>:<harness>` or `<manager>:other` in the **Harnesses** section of `docs/agents/workflow.md`.
+Read from `references/roles.md` ("Who runs each role") when a role is set to `<manager>:<harness>` or `<manager>:other` in the **Harnesses** section of `docs/agents/workflow.md`.
 
 For a role set to another harness:
 
@@ -27,6 +27,8 @@ When the manager is Orca and `orca skills get orchestration` returns its guide, 
   - `worker_done`: read the note file, check it is complete, set the state note's `running:` to `none`, and go on. The worker closes on its own; follow any `next` the receipt or `worker-list` gives.
   - A `question` from the worker: answer it with `orchestration reply` only when the task, the plan or the user's answers settle it. Otherwise ask the user first.
   - An `escalation` with `stopReason` (it stopped without `worker_done`): tell the user what happened and propose retrying on the same harness, the next harness, or a subagent.
+- **More work for a role that already finished** (another round of fixes): start a new worker with `worker-start`, with its `--model` and `--effort` again. Don't `send` to the finished one: Orca reopens it, and the model may not carry over.
+- **Check the model** whenever a worker starts or reopens: read the receipt and its warnings, and if they don't confirm the model of the table, look at the worker's own output or screen. If it runs another one, stop that worker as the guide says, tell the user in one line and start it again with the right model. If you cannot tell, say so.
 - If `worker-start` fails, don't rerun it: read `failedStage`, follow the guide's recovery reference, and if it still can't start, use the fallback below or the role's next harness, and say so in one line.
 
 ## 2. Fallback: launch and wait on the terminal

@@ -16,7 +16,7 @@ A small set of [Agent Skills](https://agentskills.io/specification) for planning
 > When the scope is clear and stable up front, a spec-driven approach such as OpenSpec or BMAD may serve you better (see [IDD vs SDD](docs/idd-vs-sdd.md)).
 
 > [!IMPORTANT]
-> `flow` is strictly a flow **from tasks**. Spec-driven development starts from a specification; `flow` starts from a task in your tracker (an issue). Nothing is built without one: every branch, test, commit and pull request belongs to an issue, and the issue stays the source of truth for what was asked and how it was built.
+> `flow` is strictly a flow **from tasks**. Spec-driven development starts from a specification; `flow` starts from a task in your tracker (an issue). Nothing is built without one, except the tiny changes of `flow-quick`: everything else (every branch, test, commit and pull request) belongs to an issue, and the issue stays the source of truth for what was asked and how it was built.
 
 <p align="center">
   <img src="docs/diagrams/overview.svg" alt="How flow works: set up once, plan tasks, build one task, review and merge, then the next task" width="900">
@@ -30,6 +30,8 @@ A small set of [Agent Skills](https://agentskills.io/specification) for planning
   Turns ideas into tasks in your tracker: standalone tasks, or a parent task with children and blocking links. No code.
 - **[`flow-work`](skills/flow-work/SKILL.md)** · _Developing a task_  
   Takes one task from branch to PR: research → plan → tests (your OK) → implement + docs → review → ADRs → PR.
+- **[`flow-quick`](skills/flow-quick/SKILL.md)** · _Small changes_  
+  A text, a colour, a button: makes the change, checks it and asks once, with everything ready for the PR. No plan and no task needed. Anything bigger goes to `flow-work`.
 - **[`flow-status`](skills/flow-status/SKILL.md)** · _Where you left off_  
   Read-only: lists the tasks in progress in the repo and its worktrees, what each one waits on, and the command to continue it. Handy after closing the session or the terminals.
 - **[`flow-before-after`](skills/flow-before-after/SKILL.md)** · _Show the change in the PR_  
@@ -62,7 +64,7 @@ Spec-driven workflows plan everything up front and end in huge pull requests nob
 
 ```sh
 # 1. Install the skills (see docs/setup.md)
-npx github:rgarciade/Flow --project ~/code/my-app   # no clone needed; also updates a repo (add #v0.18.0 to pin a version)
+npx github:rgarciade/Flow --project ~/code/my-app   # no clone needed; also updates a repo (add #v0.19.0 to pin a version)
 ./install.sh --project ~/code/my-app      # into one repo, for every harness (versioned copies)
 ./install.sh --user                       # or for your user: OpenCode, Codex, Cursor, Gemini CLI
 ./install.sh --claude ~/.claude-personal  # or into a Claude Code profile

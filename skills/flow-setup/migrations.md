@@ -6,9 +6,13 @@ Every cleanup item is found by a detector that clears once the item is handled, 
 
 ## 0.19.0
 
-**Update does**: adds the `flow-before-after` skill. From now on, `flow-work` puts a before/after of every screen or API change in its pull request, without asking. The first time, it writes `docs/agents/before-after.mjs`. Running `/flow-work <ref>` on a task with an open PR now answers any comment on it, not only requested changes.
+**Update does**: adds the `flow-quick` skill, for small changes, and `flow-before-after`. From now on, `flow-work` puts a before/after of every screen or API change in its pull request, without asking. The first time, it writes `docs/agents/before-after.mjs`. Running `/flow-work <ref>` on a task with an open PR now answers any comment on it, not only requested changes.
 
-**To turn it off**: `- **Before/after in PRs**: off` in `docs/agents/workflow.md`. Nothing to clean.
+**Stays in your repo, unused**: `setup-matt-pocock-skills`, in `.agents/skills/` and `.claude/skills/`. `flow-setup` has its own template now.
+
+**`flow-setup` can clean it.** Detector: `.agents/skills/setup-matt-pocock-skills/.flow-version` exists (flow installed that copy). Offer to delete that folder and its link in `.claude/skills/`. With a symlinked install, the link in the profile's skills folder points nowhere: say which one, so the user can remove it.
+
+**To turn it off**: `- **Before/after in PRs**: off` in `docs/agents/workflow.md`.
 
 ## 0.18.0
 

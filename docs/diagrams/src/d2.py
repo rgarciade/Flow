@@ -13,18 +13,18 @@ A=60;B=190;C=330
 ph(30,A,"0","Preflight",["read workflow.md","git status"])
 ph(198,A,"1","Task",["task + blockers"],gate="confirm task")
 ph(366,A,"2","Branch",["create-branch,","baseline test run"])
-ph(534,A,"3","Research",["fast, size verdict"],gate="read summary")
+ph(534,A,"3","Research",["fast, size verdict"],gate="only if questions")
 ph(366,B,"4","Plan",["strong, docs + ADRs"],gate="confirm plan")
 ph(198,B,"5","Tests",["strong, tests only"],gate="edge cases only")
 ph(30,B,"6","Implement",["fast, code + docs"],commit="test + feat commits")
-ph(30,C,"7","Review",["checks docs + ADRs"],gate="choose findings",commit="fix / refactor commit")
+ph(30,C,"7","Review",["checks docs + ADRs"],gate="choose findings",commit="test + fix commits")
 ph(198,C,"8","Report + PR",["before/after,","base check, ADRs"],gate="open PR?")
 D4=470
 ph(198,D4,"9","PR review",["explains each comment"],gate="choose comments",commit="fix commit")
 d.box(534,D4,W+170,H,"Park or abandon",["at any phase, on your OK:","state note parked or closed"],dash=True,tsize=12)
 d.box(366,C,W,H,"You merge the PR",["on the code host,","never the agent"],stroke=ACC,fill=ACT,sw=1.6,tsize=12)
 d.chip(374,C+72+4,W-16,"GATE",h=15)
-d.box(534,C,W,H,"After merge",["next sibling, or","arch review + group PR"],dash=True,tsize=12)
+d.box(534,C,W,H,"After merge",["close the task, then","next one or group PR"],dash=True,tsize=12)
 # decision
 cx,cy=604,B+50
 d.front.append(f'<polygon points="{cx},{cy-46} {cx+70},{cy} {cx},{cy+46} {cx-70},{cy}" fill="{BG}"/><polygon points="{cx},{cy-46} {cx+70},{cy} {cx},{cy+46} {cx-70},{cy}" fill="#fff" stroke="{INK}" stroke-width="1.2"/>')

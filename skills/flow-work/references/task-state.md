@@ -3,7 +3,7 @@
 How to find out where a task stands. Two skills use it, and both must follow it as written so a task looks the same from either one:
 
 - `flow-status` applies it to every open task, **read only**: it reports, it never fixes.
-- `flow-work` applies it to its own task when resuming, then acts on the result (Phase 2, resume step).
+- `flow-work` applies it to its own task when resuming, then acts on the result (`references/resume.md`).
 
 This page only reads. Nothing here writes a note, changes git state or touches a running worker.
 
@@ -16,7 +16,7 @@ Look in both places, every time. A note lands in `.flow/work/` when Engram is mi
 
 If both exist, use the one updated last and say so in one line. If neither exists, the task has no state note: where it stands is rebuilt from its branch, commits and other notes.
 
-A **closed** note (a four-line pointer) starts with `<ref> <title> · closed` (see `state-note.md`). It means the PR was opened: the task is only still open if `pr-status` shows that PR open. A closed note has no progress fields and no `running:` line. A closed pointer with no PR link (an abandoned task) is left out of the list.
+A **closed** note (a four-line pointer) starts with `<ref> <title> · closed` (see `state-note.md`). It means the PR was opened: the task is only still open if `pr-status` shows that PR open. A closed note has no progress fields and no `running:` line. A pointer that says `abandoned` or `merged without PR` (or one from before 0.19.0 with no PR link) is a finished task: it is left out of the list.
 
 ## 2. Check it against the repo
 

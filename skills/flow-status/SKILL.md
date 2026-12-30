@@ -31,7 +31,7 @@ The tasks are the union of:
 
 Leave out:
 
-- Closed pointers whose PR is merged or closed, and closed pointers with no PR link (abandoned tasks). Keep a closed one whose PR is still open (`pr-status`): show it as "PR open" and, with `pr-comments`, how many comments are not yet listed as handled in the summary record (`find-record`) or resolved. Only count them: judging them is `flow-work`'s job.
+- Closed pointers whose PR is merged or closed, and closed pointers with no PR link (abandoned, or merged without PR). Keep a closed one whose PR is still open (`pr-status`): show it as "PR open" and, with `pr-comments`, how many comments are not yet listed as handled in the summary record (`find-record`) or resolved. Only count them: judging them is `flow-work`'s job.
 - Branches already merged into their base branch, unless a state note says the task is still open.
 
 ## 3. Check each task

@@ -60,13 +60,22 @@ export const requests = [ // sent in order, so a GET can follow a POST
 
 ## 3. Run it
 
-From the repo root, with `<skill>` being this skill's folder and the labels in the PR language:
+From the repo root, with `<skill>` being this skill's folder and the labels in the PR language (`git fetch origin` first; with no remote, `--base` is the local target branch):
 
 ```sh
 node <skill>/scripts/before-after.mjs --base origin/<PR target> --cases <cases.mjs> --out .flow/work/<id>/before-after --labels 'Before,After,No change'
 ```
 
-Shots need Playwright in the project. If it is missing, don't install it: say so in the PR and go on. A failed "before" shows a dash; a failed "after" is a wrong case or a bug: fix it.
+A failed "before" shows a dash, and so does everything when the base has no app that starts. A failed "after" is a wrong case or a bug: fix it.
+
+**Shots need Playwright** (requests don't). To see if it is there: `node <skill>/scripts/before-after.mjs --check`. When it is missing, never skip the screenshots in silence and never install it without the user's OK. Say in one line what it is (a tool that opens the app in a browser and takes the pictures) and ask, with what each option leaves behind:
+
+- **Only for flow, on this machine** (recommended): nothing changes in the project. It goes in `.flow/work/tools/`, which git ignores, plus a browser of about 150 MB shared by all projects:
+  `npm install --prefix .flow/work/tools playwright && npx --prefix .flow/work/tools playwright install chromium`
+- **In the project**, when its tests will use it too: `npm install -D playwright && npx playwright install chromium` (with the project's package manager). It changes `package.json`, so it goes in a commit.
+- **Not now**: only the requests are compared, and the PR says that there are no screenshots.
+
+With their OK, run the command, check again and go on. If it fails, show the error in plain words and help them fix it (no Node, no network, a missing system library: `npx playwright install-deps` on Linux). If only the browser is missing, run just the second command.
 
 ## 4. Look before publishing
 
@@ -81,4 +90,4 @@ Append `before-after.md` to the PR body file (with `cat`, not by retyping it), u
 
 - **Requests only**: nothing to upload.
 - **Shots on GitHub** (`gh` 2.108 or later): save the body file inside the output folder and, from there, pass each line of `attachments.txt` with `--attach` to `gh pr create` or `gh pr comment`. `gh` replaces the relative paths.
-- **Shots elsewhere, or with an older `gh`**: use the host's own upload if there is one. If not, say in the PR that they could not be attached and give the user the folder. Never commit the images.
+- **Shots elsewhere, or with an older `gh`**: use the host's own upload if there is one. If not, say in the PR that they could not be attached and give the user the folder and wait until they say it is uploaded: closing the task keeps that folder. Never commit the images.

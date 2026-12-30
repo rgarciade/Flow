@@ -1,6 +1,6 @@
 # Base branch drift
 
-Read from `SKILL.md` (Phase 8, before opening the PR) and from `references/pr-review.md` (before pushing fixes, if the PR has been open for a while).
+Read from `references/phase-8-pr.md` (before opening the PR) and from `references/pr-review.md` (before pushing fixes, if the PR has been open for a while).
 
 The target branch (the group branch for a child task, the base branch for a standalone task) may have moved since the task branch was created. Check before the PR, so the PR does not open with conflicts or code tested against an old base.
 
